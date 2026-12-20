@@ -1,16 +1,29 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 
 import { ScrollCue } from "@/components/frame/scroll-cue";
 import { SideNav } from "@/components/frame/side-nav";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { site } from "@/content/site";
 import type { SocialPlatform } from "@/content/types";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { duration, ease } from "@/lib/motion-tokens";
 
 /* DESIGN.md §2.1: Facebook stays on /about; the frame lists GitHub and LinkedIn. */
 const FRAME_PLATFORMS: SocialPlatform[] = ["github", "linkedin"];
+
+/* Elements the mobile-menu focus trap cycles through. */
+const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/* Focusable menu elements that are actually rendered (not inside a collapsed group). */
+function getFocusable(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (element) => element.getClientRects().length > 0,
+  );
+}
 
 const linkClass =
   "underline-offset-4 transition-colors duration-[var(--dur-fast)] ease-ui hover:text-text-primary hover:underline";
@@ -66,12 +79,16 @@ function StatusBlock({ align }: { align: "start" | "end" }) {
  * text on the page background. From `md` (768px) up the top and bottom blocks
  * are fixed to the viewport corners and the nav floats at the left edge; below
  * `md` the top and bottom blocks sit in the page flow so they never overlap
- * content, and the nav moves into a full-viewport text menu.
+ * content, and the nav moves into a full-viewport text menu. That menu is a
+ * modal dialog: it fades in/out (Motion), traps Tab / Shift+Tab, and closes on
+ * Escape, returning focus to the `Menu` button.
  */
 export function SiteFrame({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -80,9 +97,45 @@ export function SiteFrame({ children }: { children: ReactNode }) {
     setMenuOpen(false);
   };
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        menuButtonRef.current?.focus();
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const menu = menuRef.current;
+      if (menu === null) return;
+      /* Menu not rendered (e.g. resized past `md`): leave Tab alone. */
+      const focusable = getFocusable(menu);
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      const outside = active === null || !menu.contains(active);
+
+      if (event.shiftKey && (active === first || outside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || outside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
+
   return (
     <>
-      <header className="pointer-events-none relative z-40 flex items-start justify-between gap-6 p-[var(--frame-margin)] md:fixed md:inset-x-0 md:top-0">
+      <header className="pointer-events-none relative z-50 flex items-start justify-between gap-6 p-[var(--frame-margin)] md:fixed md:inset-x-0 md:top-0">
         <div className="pointer-events-auto">
           <IdentityBlock />
         </div>
@@ -102,28 +155,39 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           {site.frameLabels.menuOpen}
         </button>
 
-        {menuOpen ? (
-          <div
-            id={menuId}
-            className="pointer-events-auto fixed inset-0 z-50 flex flex-col gap-10 overflow-y-auto bg-canvas p-[var(--frame-margin)] md:hidden"
-          >
-            <div className="flex justify-end">
-              <button
-                type="button"
-                autoFocus
-                onClick={closeMenuAndRestoreFocus}
-                className="-mt-2 -mr-2 inline-flex min-h-11 items-center rounded-pill px-2 text-frame font-medium text-text-primary transition-colors duration-[var(--dur-fast)] ease-ui hover:bg-pill-hover"
-              >
-                {site.frameLabels.menuClose}
-              </button>
-            </div>
-            <SideNav onNavigate={closeMenu} />
-            <StatusBlock align="start" />
-            <div className="-ml-2">
-              <ThemeToggle />
-            </div>
-          </div>
-        ) : null}
+        <AnimatePresence>
+          {menuOpen ? (
+            <motion.div
+              key="mobile-menu"
+              ref={menuRef}
+              id={menuId}
+              role="dialog"
+              aria-modal="true"
+              aria-label={site.frameLabels.menuOpen}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={reducedMotion ? { duration: 0 } : { duration: duration.base, ease: ease.ui }}
+              className="pointer-events-auto fixed inset-0 z-50 flex flex-col gap-10 overflow-y-auto bg-canvas p-[var(--frame-margin)] md:hidden"
+            >
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={closeMenuAndRestoreFocus}
+                  className="-mt-2 -mr-2 inline-flex min-h-11 items-center rounded-pill px-2 text-frame font-medium text-text-primary transition-colors duration-[var(--dur-fast)] ease-ui hover:bg-pill-hover"
+                >
+                  {site.frameLabels.menuClose}
+                </button>
+              </div>
+              <SideNav onNavigate={closeMenu} />
+              <StatusBlock align="start" />
+              <div className="-ml-2">
+                <ThemeToggle />
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </header>
 
       <div className="pointer-events-auto fixed top-1/2 left-[var(--frame-margin)] z-40 hidden max-w-48 -translate-y-1/2 md:block">
@@ -137,7 +201,8 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           <ThemeToggle />
         </div>
 
-        <div className="absolute bottom-[var(--frame-margin)] left-1/2 hidden -translate-x-1/2 md:block">
+        {/* Fixed at every size so the cue also guides scrolling on mobile. */}
+        <div className="pointer-events-none fixed bottom-[var(--frame-margin)] left-1/2 -translate-x-1/2">
           <ScrollCue />
         </div>
 

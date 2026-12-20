@@ -298,6 +298,11 @@ export type HomePageContent = {
     craftStatement: string;
     cta: CtaLink;
   };
+  /** Particle stage UI (DESIGN.md §3.1). */
+  stage: {
+    /** Plain-text button that bypasses the particle opener. */
+    skipIntroLabel: string;
+  };
 };
 
 export type WorkPageContent = {

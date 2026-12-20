@@ -161,7 +161,7 @@ Refactor project content into one typed file per project in `src/content/project
 
 ## Phase 4 — WebGL Particle Stage (Opener, Headline Transitions & 404 Scene)
 
-- [ ] **Status:** Pending
+- [x] **Status:** Done (2026-12-21 — typecheck, lint, build all passed)
 
 ### Goal
 Build the client-only Three.js / React Three Fiber particle stage for the Home opener (original `REV` formation with remembered `Skip intro`), scroll-driven particle-to-DOM section headline transitions, and the playful particle `404` scene — with strict performance tiers, DPR clamping, disposal, and reduced-motion / mobile fallbacks.
@@ -198,7 +198,7 @@ Build the client-only Three.js / React Three Fiber particle stage for the Home o
 
 ## Phase 5 — Nav Sub-Item Particle Transition, Scroll Cue Animation & Polish
 
-- [ ] **Status:** Pending
+- [x] **Status:** Done (2026-12-21 — typecheck, lint, build all passed)
 
 ### Goal
 Add the particle/dissolve transition for expanding `Work` nav sub-items, gentle animation for the hand-drawn bottom-center scroll cue, and restrained UI/focus polish — keeping Motion (UI) and GSAP (scroll) strictly separated.

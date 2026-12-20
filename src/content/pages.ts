@@ -31,6 +31,9 @@ export const homePage: HomePageContent = {
     craftStatement: "{{PLACEHOLDER_HOME_CRAFT_STATEMENT}}",
     cta: { label: "Explore Work", href: "/work" },
   },
+  stage: {
+    skipIntroLabel: "Skip intro",
+  },
 };
 
 export const workPage: WorkPageContent = {
