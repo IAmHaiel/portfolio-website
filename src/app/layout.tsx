@@ -1,34 +1,19 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
+import { SiteFrame } from "@/components/frame/site-frame";
 import { SkipLink } from "@/components/layout/skip-link";
 import { SmoothScrollProvider } from "@/components/motion/smooth-scroll-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { site } from "@/content/site";
 
-const cormorantGaramond = Cormorant_Garamond({
-  variable: "--font-cormorant-garamond",
+/* DESIGN.md §4.2: Inter is the only UI font. */
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const jetBrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -50,11 +35,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${cormorantGaramond.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} dark h-full antialiased`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${inter.variable} dark h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
@@ -62,17 +43,20 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <ThemeProvider storageKey={THEME_STORAGE_KEY}>
           <SmoothScrollProvider>
             <SkipLink />
-            <Header brand={site.brand} nav={site.nav} />
-            <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-              {children}
-            </main>
-            <Footer
-              brand={site.brand}
-              nav={site.nav}
-              socials={site.socials}
-              resume={site.resume}
-              copyright={site.copyright}
-            />
+            <SiteFrame>
+              {/*
+               * DESIGN.md §2 safe reading corridor: from `md` the fixed nav and
+               * corner blocks are cleared; from `lg` (1024px) both sides keep
+               * the specified 240px clearance.
+               */}
+              <main
+                id="main-content"
+                tabIndex={-1}
+                className="flex-1 focus:outline-none md:py-24 md:pr-[var(--frame-margin)] md:pl-56 lg:px-60"
+              >
+                {children}
+              </main>
+            </SiteFrame>
           </SmoothScrollProvider>
         </ThemeProvider>
       </body>

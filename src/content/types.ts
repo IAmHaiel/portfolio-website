@@ -49,6 +49,29 @@ export type ResumeLink = {
   fileName: string;
 };
 
+/** A project link shown under a Work group in the left-edge nav. */
+export type WorkNavItem = {
+  label: string;
+  href: string;
+};
+
+/** A labelled group of Work sub-items (DESIGN.md §3.2). Hidden while `items` is empty. */
+export type WorkGroup = {
+  id: string;
+  label: string;
+  items: WorkNavItem[];
+};
+
+/** Fixed UI strings used by the corner frame and its nav. */
+export type FrameLabels = {
+  /** Accessible name of the primary nav landmark. */
+  nav: string;
+  email: string;
+  resume: string;
+  menuOpen: string;
+  menuClose: string;
+};
+
 export type SeoDefaults = {
   /** Default document title. */
   defaultTitle: string;
@@ -62,10 +85,23 @@ export type Site = {
   tagline: string;
   /** Full legal name of the portfolio owner. */
   ownerName: string;
-  /** Role line used in the hero and metadata. */
+  /** Name as shown in the top-left frame anchor (DESIGN.md §2.1). */
+  displayName: string;
+  /** Role line used in the frame, hero, and metadata. */
   role: string;
   location: string;
+  /** Contact address for `mailto:` links. */
+  email: string;
+  /** Top-right frame line 2. */
+  availability: string;
+  /** Top-right frame line 3. */
+  affiliation: string;
+  /** Bottom-right two-line tagline. */
+  taglineLines: [string, string];
   nav: NavItem[];
+  /** Grouped Work sub-items, in display order. */
+  workGroups: WorkGroup[];
+  frameLabels: FrameLabels;
   socials: SocialLink[];
   resume: ResumeLink;
   copyright: string;

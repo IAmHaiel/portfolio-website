@@ -12,68 +12,64 @@
   color-scheme: light;
 
   /* §4.1 Color — Light Mode */
-  --bg-canvas: #f6f2ec;
-  --bg-surface: #ede6dc;
-  --bg-surface-hover: #e3d9cc;
-  --border-subtle: rgba(38, 36, 45, 0.12);
-  --border-strong: rgba(113, 90, 90, 0.35);
-  --text-primary: #1e1c22;
-  --text-secondary: #4f4b57;
-  --text-muted: #6a6573;
-  --accent-clay: #7a4e48;
-  --accent-ember: #9a6332;
-  --accent-foreground: #fbf9f6;
-  --focus-ring: #7a4e48;
+  --bg-canvas: #f5f3ee;
+  --text-primary: #141413;
+  --text-muted: #5c5a55;
+  --bg-pill-hover: rgba(20, 20, 19, 0.06);
+  --bg-code: rgba(20, 20, 19, 0.04);
+  --guide-line: rgba(20, 20, 19, 0.16);
+  --dot-active: #141413;
+  --particle-primary: #1e1d1b;
+  --particle-secondary: #6e6b65;
+  --focus-ring: #141413;
 
-  /* §4.3 Spacing & layout */
-  --container-max: 85rem;
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --space-section: clamp(5rem, 10vw, 9rem);
+  /* §4.3 Spacing */
+  --frame-margin: clamp(1.25rem, 2vw, 2rem);
+  --content-max-w: 45rem;
+  --section-gap: clamp(3.5rem, 7vw, 6rem);
 
   /* §4.4 Motion — durations */
-  --dur-fast: 180ms;
-  --dur-base: 380ms;
-  --dur-slow: 720ms;
-  --dur-cinematic: 1100ms;
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 680ms;
+  --dur-opener: 1600ms;
 
-  /* shadcn/ui semantic aliases mapped onto the design tokens */
+  /* shadcn/ui semantic aliases mapped onto the flat design tokens */
   --background: var(--bg-canvas);
   --foreground: var(--text-primary);
-  --card: var(--bg-surface);
+  --card: var(--bg-canvas);
   --card-foreground: var(--text-primary);
-  --popover: var(--bg-surface);
+  --popover: var(--bg-canvas);
   --popover-foreground: var(--text-primary);
-  --primary: var(--accent-clay);
-  --primary-foreground: var(--accent-foreground);
-  --secondary: var(--bg-surface-hover);
+  --primary: var(--text-primary);
+  --primary-foreground: var(--bg-canvas);
+  --secondary: var(--bg-pill-hover);
   --secondary-foreground: var(--text-primary);
-  --muted: var(--bg-surface);
-  /* text-secondary (not text-muted) keeps AA contrast on surface panels */
-  --muted-foreground: var(--text-secondary);
-  --accent: var(--accent-clay);
+  --muted: var(--bg-pill-hover);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--bg-pill-hover);
+  --accent-foreground: var(--text-primary);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: var(--border-subtle);
-  --input: var(--border-strong);
+  --border: var(--guide-line);
+  --input: var(--guide-line);
   --ring: var(--focus-ring);
-  --radius: 1.5rem;
+  --radius: 0.5rem;
 }
 
 .dark {
   color-scheme: dark;
 
   /* §4.1 Color — Dark Mode (default) */
-  --bg-canvas: #1c1b22;
-  --bg-surface: #26242d;
-  --bg-surface-hover: #32303b;
-  --border-subtle: rgba(211, 218, 217, 0.12);
-  --border-strong: rgba(196, 154, 146, 0.35);
-  --text-primary: #eceae6;
-  --text-secondary: #b5b2bc;
-  --text-muted: #8b8794;
-  --accent-clay: #c4938b;
-  --accent-ember: #e2b488;
-  --accent-foreground: #1c1b22;
-  --focus-ring: #e2b488;
+  --bg-canvas: #101011;
+  --text-primary: #f2f0eb;
+  --text-muted: #95928c;
+  --bg-pill-hover: rgba(242, 240, 235, 0.08);
+  --bg-code: rgba(242, 240, 235, 0.05);
+  --guide-line: rgba(242, 240, 235, 0.18);
+  --dot-active: #f2f0eb;
+  --particle-primary: #eae7e1;
+  --particle-secondary: #8a8780;
+  --focus-ring: #f2f0eb;
 
   --destructive: oklch(0.704 0.191 22.216);
 }
@@ -82,61 +78,49 @@
    Tailwind theme — emitted as CSS variables + utilities.
    ------------------------------------------------------------------ */
 @theme {
-  /* §4.2 Typography families (next/font variables set on <html>) */
-  --font-display: var(--font-cormorant-garamond);
-  --font-sans: var(--font-plus-jakarta-sans);
-  --font-mono: var(--font-jetbrains-mono);
-  --font-heading: var(--font-cormorant-garamond);
+  /* §4.2 Typography families (Inter variable set on <html> by next/font) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* §4.2 Type scale */
-  --text-display-xl: clamp(3rem, 7vw, 6.25rem);
-  --text-display-xl--line-height: 1.02;
-  --text-display-xl--letter-spacing: -0.025em;
-  --text-display-lg: clamp(2.25rem, 4.5vw, 4rem);
-  --text-display-lg--line-height: 1.08;
-  --text-display-lg--letter-spacing: -0.02em;
-  --text-heading-md: clamp(1.5rem, 2.5vw, 2.25rem);
-  --text-heading-md--line-height: 1.2;
-  --text-heading-md--letter-spacing: -0.015em;
-  --text-heading-sm: clamp(1.125rem, 1.5vw, 1.375rem);
-  --text-heading-sm--line-height: 1.3;
-  --text-heading-sm--letter-spacing: -0.01em;
-  --text-body-lg: clamp(1.0625rem, 1.2vw, 1.25rem);
-  --text-body-lg--line-height: 1.65;
-  --text-body-md: 1rem;
-  --text-body-md--line-height: 1.7;
-  --text-mono-sm: 0.8125rem;
-  --text-mono-sm--line-height: 1.4;
-  --text-mono-sm--letter-spacing: 0.06em;
+  --text-frame: 0.875rem;
+  --text-frame--line-height: 1.5;
+  --text-frame--letter-spacing: -0.01em;
+  --text-frame-sub: 0.8125rem;
+  --text-frame-sub--line-height: 1.5;
+  --text-frame-sub--letter-spacing: 0em;
+  --text-frame-sub--font-weight: 400;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.7;
+  --text-body--letter-spacing: -0.005em;
+  --text-body--font-weight: 400;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.35;
+  --text-section--letter-spacing: -0.015em;
+  --text-section--font-weight: 500;
+  --text-stage: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-stage--line-height: 1.15;
+  --text-stage--letter-spacing: -0.025em;
+  --text-stage--font-weight: 500;
 
   /* §4.3 Radii */
-  --radius-sm: 0.5rem;
-  --radius-md: 1rem;
-  --radius-lg: 1.5rem;
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
   --radius-pill: 9999px;
+  --radius-media: 0.5rem;
 
   /* §4.4 Easing curves */
-  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-subtle: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ui: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @theme inline {
-  /* Design-token color utilities (bg-canvas, text-clay, border-subtle, …) */
+  /* Design-token color utilities (bg-canvas, text-text-muted, bg-pill-hover, …) */
   --color-canvas: var(--bg-canvas);
-  --color-surface: var(--bg-surface);
-  --color-surface-hover: var(--bg-surface-hover);
-  --color-subtle: var(--border-subtle);
-  --color-strong: var(--border-strong);
   --color-text-primary: var(--text-primary);
-  --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
-  --color-clay: var(--accent-clay);
-  --color-ember: var(--accent-ember);
+  --color-pill-hover: var(--bg-pill-hover);
+  --color-code: var(--bg-code);
+  --color-guide-line: var(--guide-line);
+  --color-dot-active: var(--dot-active);
   --color-focus: var(--focus-ring);
 
   /* shadcn/ui semantic colors */
@@ -160,14 +144,6 @@
   --color-ring: var(--ring);
 }
 
-/* §4.3 Editorial container */
-@utility container-editorial {
-  width: 100%;
-  max-width: var(--container-max);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -176,21 +152,21 @@
     @apply font-sans;
   }
   body {
-    @apply bg-background text-foreground text-body-md;
+    @apply bg-canvas text-text-primary text-body;
     overflow-x: clip;
     transition:
-      background-color var(--dur-base) var(--ease-subtle),
-      color var(--dur-base) var(--ease-subtle);
+      background-color var(--dur-base) var(--ease-ui),
+      color var(--dur-base) var(--ease-ui);
   }
 }
 
-/* §5 / §8 Visible keyboard focus — unlayered so it wins over utility resets */
+/* §6 Visible keyboard focus — unlayered so it wins over utility resets */
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
-/* §8 Reduced motion: collapse transitions and animations */
+/* §6 Reduced motion: collapse transitions and animations */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

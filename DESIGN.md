@@ -1,195 +1,195 @@
-# DESIGN.md — REV. Portfolio Design Specification
+# DESIGN.md — John Angelo Mikhail Reveche Portfolio Specification
 
-> **Source of Truth for Look, Feel, Motion & Architecture.**
-> Built from `AUDIT.md` (sacred content inventory) and Phase 0 Design Discovery.
-> Target stack confirmed: Next.js (App Router), React, TypeScript (strict), `pnpm`, Tailwind CSS + CSS variables, `shadcn/ui` (Radix UI), Three.js (`@react-three/fiber` + `@react-three/drei`), Motion (UI), GSAP + ScrollTrigger (scroll timelines), Lenis (smooth scroll), Vercel.
-
----
-
-## 1. Concept Statement
-
-**REV.** is an atmospheric, editorial creative-developer portfolio for **John Angelo Mikhail A. Reveche** — an Independent Game Developer and Software Developer in the Philippines crafting immersive, story-driven worlds with Unreal Engine, C/C#/C++, 3D art, and original music.
-
-The site translates his core philosophy — *"Games are works of art... a complex system of creativity and expression"* — into a tactile, cinematic web experience. Opening with **Labyrinth Light-Motes**, an interactive WebGL particle field that evokes his flagship Action-RPG *Bringer of Light*, the visitor descends through an editorial storytelling scroll that balances **artistic worldbuilding** (for indie collaborators and game studios) with **systems-level engineering rigor** (for software development and gameplay engineering recruiters).
+> **Source of Truth for Look, Feel, Information Architecture, Motion & WebGL.**
+> **Visual Reset:** The previous portfolio visual design (and `docs/archive/DESIGN.old.md`) is fully retired. Only factual content and media from `AUDIT.md` are reused.
+> **Stack:** Next.js (App Router), React, TypeScript (strict), `pnpm`, Tailwind CSS + CSS variables, `shadcn/ui` (Radix UI — minimal primitives only where needed), Three.js (`@react-three/fiber` + `@react-three/drei`), Motion (UI transitions), GSAP + ScrollTrigger (scroll timelines), Lenis (smooth scroll), Vercel.
 
 ---
 
-## 2. Audience, Tone & Originality
+## 1. Concept & Audience
 
-- **Primary Audience:** Balanced mix of game studio recruiters/hiring managers (Unreal/C++/gameplay), software development industry recruiters, and indie collaborators.
-- **Tone:** Atmospheric & editorial — cinematic, craft-focused, story-driven, with crisp technical metadata (engine, systems, dates) that speaks directly to engineers.
-- **Originality Guarantee:** Inspired by immersive Awwwards-class WebGL portfolios (particle opener, storytelling scroll, gallery work index, light/dark toggle, playful 404), but reinterpreted 100% around REV.'s game-dev identity, evolved slate/clay palette, and *Bringer of Light* labyrinth light-mote metaphor. Zero copied layouts, copy, or assets.
+This portfolio is built for two distinct readers simultaneously:
+
+1. **Recruiters (30-second skim):** Within 10 seconds of landing on any page, the fixed corner frame communicates **name, target role (`Gameplay Programmer — Unreal Engine, C++`), availability, location, one-click Email, and one-click Résumé**.
+2. **Engineers & Technical Leads (deep read):** Clicking into **Work** opens structured engineering case studies with gameplay video, at-a-glance technical specs, 2–4 system breakdowns (with media, technical explanation, and optional short code excerpts), challenges & solutions, and measurable learnings.
+
+**Originality:** Inspired by the restraint and spatial discipline of Awwwards-nominated corner-frame WebGL portfolios, reinterpreted around a gameplay programmer's craft. Zero copied text, marks, layouts, or assets from any reference.
 
 ---
 
-## 3. Page Architecture & Narrative Scroll Story
+## 2. Fixed Full-Viewport Frame (Every Page)
 
-Every item from `AUDIT.md` is mapped below. Legacy URLs (`/index.html`, `/pages/bol-page.html`, `/pages/ta-page.html`, `/pages/ac-page.html`, `/pages/ssg-page.html`) will permanently redirect (`308`) to their new routes.
+Every page shares one fixed, full-viewport (`100vw × 100dvh`) UI frame floating directly over the flat page background:
 
-### 3.1 Home (`/`) — *The World & The Craft*
-1. **Act I — Opener (`100svh`):** Full-viewport **Labyrinth Light-Motes** WebGL canvas behind a quiet editorial composition: `REV.` eyebrow, display headline (*John Angelo Mikhail Reveche*), role line (*Independent Game & Software Developer*), intro paragraph (`AUDIT.md §3.1`), primary CTAs (*Explore Work* → `/work`, *Download Resume* → `/doc/Reveche-Resume.pdf`), and a subtle scroll cue.
-2. **Act II — Philosophy & Statement (Scroll-Linked):** As the user scrolls, the particle crest disperses softly into ambient depth while a full-bleed editorial pull-quote reveals his philosophy (*"Games are work of art..."*) paired with a concise link to `/about`.
-3. **Act III — Selected Work Reel & Showcase:** Ambient muted gameplay reel (`vid/compilation.mp4`, compressed/lazy-loaded with poster frame and play/pause control) leading into an asymmetric editorial showcase of all 4 projects (*Bringer of Light* featured prominently as flagship, followed by *Tank Attack*, *Action Combat Game*, and *Simple Shooting Game*). Each links to `/work/[slug]` and a CTA leads to the full `/work` gallery.
-4. **Act IV — Disciplines & Engineering Craft:** Curated interactive overview of his 10 skills (`AUDIT.md §3.2`) grouped into two scannable lenses — *Engineering & Systems* (Programming C/C#/C++, Gameplay Design, Critical Observation, Attentive to Details, Persistence) and *Worldbuilding & Art* (Storytelling & Narrative, Level Design, 3D Modelling & Texturing, Animation & Rigging, Music Composition/Production) — plus his toolset strip.
-5. **Act V — Closing CTA & Footer:** Direct invitation to collaborate or hire (`/contact`), social links (GitHub, LinkedIn, Facebook), navigation links, and copyright (`© 2025 Mikhail Reveche. All rights reserved.`).
+- **Zero chrome:** No header bar, no footer bar, no sidebar panel, no borders, no nav backgrounds, no cards, no drop shadows. All UI is plain text placed directly on `--bg-canvas`.
+- **Outer margin:** Uniform `--frame-margin` (`24px` on `768px–1279px`, `32px` on `≥ 1280px`, `20px` on mobile `< 768px`) anchoring every corner/edge block.
+- **Reserved Center Stage:** The center of the viewport is dedicated to the WebGL particle stage (on Home & 404) and the scrollable single-column reading lane (on Work index, Project detail, and About). On desktop (`≥ 1024px`), center content sits inside a safe reading corridor (`max-width: 720px`, horizontal clearance `≥ 240px` from left/right edges) so scrollable text never collides with the left navigation or corner anchors.
 
-### 3.2 Work Gallery (`/work`) — *The Exhibition*
-- **Header:** Editorial title, project count (`04`), and category/engine filter pills (`All`, `Unreal Engine 5`, `Unreal Engine 4`, `Action-RPG`, `Combat / Shooter`).
-- **Gallery View:** Large-format, museum-style cards with hover image/video preview crossfade, monospace metadata (`ENGINE`, `GENRE`, `YEAR`), and smooth layout transitions (Motion).
-- **Keyboard & Reduced-Motion Support:** Every card is a standard semantic `<Link>` with visible focus outlines and static high-res stills when reduced motion is enabled.
+### 2.1 Anchored Frame Elements
 
-### 3.3 Project Detail (`/work/[slug]`) — *The Case Study*
-Slugs & legacy redirects:
-- `/work/bringer-of-light` ← `/pages/bol-page.html`
-- `/work/tank-attack` ← `/pages/ta-page.html`
-- `/work/action-combat-game` ← `/pages/ac-page.html`
-- `/work/simple-shooting-game` ← `/pages/ssg-page.html`
+| Anchor | Alignment | Exact Content & Behavior |
+| :--- | :--- | :--- |
+| **Top-Left** | Left-aligned | **Line 1 (primary, medium):** `John Angelo Mikhail Reveche →` (links to `/about`)<br>**Line 2 (muted):** `Gameplay Programmer — Unreal Engine, C++`<br>**Line 3 (muted, ` · ` separated):** `GitHub · LinkedIn · Email · Résumé` (every link 1-click from every page; Email is `mailto:{{EMAIL}}`, Résumé links to `/doc/Reveche-Resume.pdf`; Facebook from `AUDIT.md` included on `/about` or here pending user confirmation) |
+| **Top-Right** | Right-aligned, 3 short lines | **Line 1 (primary, medium):** `Metro Manila, Philippines`<br>**Line 2 (muted):** `Open to gameplay programming roles`<br>**Line 3 (muted):** `{{CURRENT_AFFILIATION}}` |
+| **Left Edge (Vertically Centered)** | Left-aligned vertical list | Plain text list: **`Home`**, **`Work`**, **`About`**.<br>• **Active state:** Small `4px` dot (`•`) to the left of the active item.<br>• **Hover state:** Very subtle rounded pill highlight (`--bg-pill-hover`), zero border.<br>• **Work expansion:** Selecting `Work` expands the list in place into grouped sub-items: a muted group label, followed by indented project names alongside a thin `1px` muted vertical guide line (`--guide-line`). Sub-items materialize with a particle/dissolve transition and settle into crisp DOM text. |
+| **Bottom-Left** | Left-aligned | Minimal light/dark pill toggle switch labeled `Mode` (borderless/hairline track + sliding dot, `role="switch"`, `aria-checked`). |
+| **Bottom-Center** | Centered | Thin hand-drawn-style SVG down arrow (`scroll cue`), gently animated vertically on scrollable views; hidden when scrolled past the opener or on non-scrollable views; static under `prefers-reduced-motion`. |
+| **Bottom-Right** | Right-aligned, 2 lines | Two-line personal tagline in muted tone: `{{TAGLINE}}` (line 1 + line 2). |
 
-Structure:
-1. **Top Bar:** Back to `/work` link + monospace index (`01 / 04`).
-2. **Hero Header:** Display title, metadata grid (`Genre`, `Game Engine`, `Date`), and full-bleed hero image (`next/image` with meaningful `alt`).
-3. **Gameplay Showcase:** Lazy-loaded HTML5 `<video controls playsInline preload="metadata">` with poster frame.
-4. **Story & Systems Breakdown:** Full project narrative from `AUDIT.md §3.3` plus extracted system pills (e.g., *Lock-On*, *Box Tracing*, *State Machines*, *Hybrid C++/Blueprint*).
-5. **Next Project Pagination:** Large editorial link to the next project in the loop.
+---
 
-### 3.4 About (`/about`) — *The Developer Behind the Worlds*
-1. **Editorial Hero:** Portrait (`img/rev-2.jpg` & `img/rev.jpg`) paired with the *About Me* intro and *Who Am I?* profile (Caloocan City, Metro Manila; PUP Quezon City BSIT; solo game dev).
-2. **Origin Story Timeline:** *How My Game Development Career Started* (childhood inspiration → paper toys → Batch text game → Unreal Engine 4/5).
-3. **Philosophy & Hobbies:** Editorial two-column spread with his quote, gaming genres, music composition, and critical observation practice.
-4. **Tools & 10-Skill Matrix:** Full 6-tool breakdown (*Unreal Engine 4.27/5*, *Blender*, *FL Studio*, *Photoshop*, *Audacity*, *Notion*) and all 10 skills with complete descriptions from `AUDIT.md §3.2`.
-5. **Resume & Contact Strip:** Download Resume (`doc/Reveche-Resume.pdf`) + link to `/contact`.
+## 3. Information Architecture & Pages
 
-### 3.5 Lab — *Removed (user approved deviation, 2026-12-20)*
-- The `/lab` page, its 2 WebGL studies, and its 2 `{{PLACEHOLDER}}` prototype slots are dropped: not needed for this portfolio. `Lab` is removed from navigation. No redirect is needed (`/lab` never existed on the legacy site).
+**Allowed pages ONLY:** Home (`/`), Work (`/work`), Individual Project pages (`/work/[slug]`), About (`/about`), Custom 404 (`not-found.tsx`). **Nothing else.**
 
-### 3.6 Contact (`/contact`) — *Start a Conversation*
-- **Split Editorial Layout:** Left column with direct availability context, location (Metro Manila, Philippines), Resume download, and social links (GitHub, LinkedIn, Facebook).
-- **Right Column (`shadcn/ui` Form):** Validated contact form (`Full Name`, `Email Address`, `Subject`, `Message`) submitting to Web3Forms (`https://api.web3forms.com/submit`) using `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` from `.env.local` (never hardcoded). Includes clear loading, success, and error states.
+### 3.1 Home (`/`)
+- **Opener (`100dvh`):** Particle opener in the center stage assembles into an original geometric `REV` particle formation, then resolves smoothly into the landing state. Includes a subtle plain-text **`Skip intro`** button (remembered per visitor in `localStorage`) so returning visitors or recruiters in a hurry bypass it immediately.
+- **Scroll Story (Section Transitions):** Scrolling down drives clean center-stage transitions where each section headline (e.g., `"This way to the gallery"` + year range `2023 — Present`, followed by a concise craft statement and direct link into `/work`) forms from particles and settles into real, selectable, screen-reader-accessible DOM text.
+- **No-WebGL / Instant Readability:** All corner metadata (name, role, availability, location, email, résumé) and the primary DOM headline render immediately in HTML within `< 2s` even if WebGL is disabled or still initializing.
 
-### 3.7 Custom 404 (`not-found.tsx`) — *"Lost in the Labyrinth"*
-- **Playful Concept:** Atmospheric dark/light canvas where moving the pointer (or pressing arrow keys / Tab) casts a soft lantern glow revealing faint labyrinth grid coordinates and the message *"404 — You wandered beyond the map boundary."*
-- **Accessibility:** Screen-reader-clear heading, high-contrast primary *"Return to Origin (/)"* button and *"Browse Work (/work)"* link always visible and immediately focusable, plus static glow fallback under `prefers-reduced-motion`.
+### 3.2 Work (`/work`) & Grouped Navigation
+- Clicking `Work` navigates to `/work` and expands the left-edge Work sub-items in place.
+- **Work Groups (ordered per user spec, max 6 featured game projects):**
+  1. **`Games — HAYL Entertainment`** — combat/gameplay systems first, then team/multiplayer projects.
+  2. **`Other work — Web & Backend`** — web/backend engineering projects (if any are added; group hidden until populated).
+- **Work Index Page (`/work`):** Flows cleanly in the center column as a borderless, cardless typographic index grouped by the exact same headings: project title, one-line technical scope, engine/year metadata, and a subtle hover media preview — no bordered card grids.
+- **Confirmed Project Groupings (user approved):**
+  1. **`Games — HAYL Entertainment` (4 projects, ordered combat/gameplay systems first):**
+     - *Bringer of Light* (UE5, ongoing Action-RPG flagship)
+     - *Action Combat Game* (UE4, pure C++ / Hybrid combat systems)
+     - *Simple Shooting Game* (UE4, Hybrid Blueprint + C++ third-person shooter)
+     - *Tank Attack* (UE4, top-down AI & line-tracing action)
+  2. **`Other work — Web & Backend`:** Retained as a group with a `{{PLACEHOLDER}}` slot (or hidden when unpopulated per user preference; no invented projects).
+  - Missing template and frame fields remain explicit `{{PLACEHOLDER}}` tokens until supplied by the user.
+
+### 3.3 Project Detail (`/work/[slug]`) — Mandatory Shared Template
+Every project page uses ONE shared component template and ONE typed file per project in `src/content/projects/<slug>.ts`, rendered strictly in this order inside the center column (while the corner frame stays fixed):
+
+1. **Hero Media:** Muted autoplay looping video/GIF (`playsInline`, `muted`, `loop`, `preload="metadata"`) with static high-res poster fallback and accessible pause/play toggle.
+2. **At a Glance:** Plain typographic key/value metadata strip (no boxes/borders): `Role`, `Team Size`, `Duration`, `Engine / Version`, `Language`, `Status`.
+3. **Summary:** 1 concise paragraph describing the project and its core engineering focus.
+4. **Systems Breakdown (2–4 systems):** Each system includes:
+   - System title
+   - Media (video/GIF/screenshot with meaningful `alt`, or `{{PLACEHOLDER}}`)
+   - Technical explanation (architecture, data flow, Unreal C++/Blueprint details)
+   - Optional short code excerpt (clean monospace block, subtle tint, no heavy chrome)
+5. **Challenges & Solutions:** Specific technical bottlenecks encountered and how they were solved.
+6. **Results & Learnings:** Honest engineering takeaways (no invented metrics; `{{PLACEHOLDER}}` where needed).
+7. **Links:** Plain text links (` · ` separated): Build, Repository, Devlog (omitted or `{{PLACEHOLDER}}` if not yet available).
+8. **Next / Previous Project:** Minimal plain-text pagination at the bottom of the column (`← Previous` / `Next →`).
+
+### 3.4 About (`/about`)
+Flows in the center column with generous vertical whitespace (no cards, no borders):
+1. **Short Story:** Who I am (John Angelo Mikhail A. Reveche, Caloocan City / Metro Manila, BSIT at PUP Quezon City, independent gameplay programmer), how my game development journey started, my philosophy (*"Games are works of art..."*), hobbies, and what roles I am aiming for. Includes clean portrait media (`rev-2.jpg` / `rev.jpg`) with meaningful `alt` text.
+2. **Skills Grouped by Technical Category:**
+   - **Engine:** Unreal Engine 5, Unreal Engine 4.27 (Hybrid C++ & Blueprints, Gameplay Systems, AI, Level Design)
+   - **Languages:** C++, C#, C
+   - **Tools:** Blender (3D Modelling, Texturing, Rigging & Animation), FL Studio (Music Composition & Sound Design), Photoshop, Audacity, Notion
+   - *(Plus concise preservation of the non-tool craft disciplines from `AUDIT.md §3.2`: Gameplay Design, Level Design, Storytelling & Narrative Design, Critical Observation, Persistence, Attention to Detail.)*
+3. **Links & Résumé:** One-click Résumé download (`/doc/Reveche-Resume.pdf`), direct Email (`mailto:{{EMAIL}}`), and social links (GitHub, LinkedIn, Facebook).
+
+### 3.5 Custom 404 (`not-found.tsx`)
+- Keeps the fixed corner frame intact so recruiters can still reach Home, Work, About, Email, or Résumé in one click.
+- Center stage runs its own playful, lightweight particle scene: particles scatter into a loose `404` formation that gently dodges the pointer (or shifts via arrow keys), paired with crisp DOM text (*"404 — Off the navmesh"*) and plain-text links back to `/` and `/work`.
+- Reduced-motion / no-WebGL fallback: static crisp `404` typography with immediate links.
 
 ---
 
 ## 4. Design Tokens
 
-All tokens are defined as CSS custom properties in `src/app/globals.css` and mapped to Tailwind utilities. Every foreground/background pairing targets **WCAG AA (≥ 4.5:1 normal text, ≥ 3:1 large text/UI)**.
+Defined as CSS custom properties in `src/app/globals.css`. Every foreground/background pair meets **WCAG AA (≥ 4.5:1 normal text, ≥ 3:1 UI elements)**.
 
-### 4.1 Color Tokens (Evolved `#37353E` / `#715A5A` Palette)
+### 4.1 Color Tokens
 
-| Token | Dark Mode (Default) | Light Mode | Usage |
+| Token | Light Mode | Dark Mode | Contrast & Usage |
 | :--- | :--- | :--- | :--- |
-| `--bg-canvas` | `#1C1B22` | `#F6F2EC` | Page background (deep evolved charcoal-slate / warm parchment) |
-| `--bg-surface` | `#26242D` | `#EDE6DC` | Elevated cards, panels, secondary sections |
-| `--bg-surface-hover` | `#32303B` | `#E3D9CC` | Interactive hover surfaces |
-| `--border-subtle` | `rgba(211, 218, 217, 0.12)` | `rgba(38, 36, 45, 0.12)` | Hairlines, dividers |
-| `--border-strong` | `rgba(196, 154, 146, 0.35)` | `rgba(113, 90, 90, 0.35)` | Focused/active borders |
-| `--text-primary` | `#ECEAE6` | `#1E1C22` | Primary headings & body (contrast > 13:1) |
-| `--text-secondary` | `#B5B2BC` | `#4F4B57` | Descriptions, secondary copy (contrast > 6.5:1) |
-| `--text-muted` | `#8B8794` | `#6A6573` | Captions, monospace metadata (contrast ≥ 4.5:1) |
-| `--accent-clay` | `#C4938B` | `#7A4E48` | Signature evolved clay accent (AA compliant on both modes) |
-| `--accent-ember` | `#E2B488` | `#9A6332` | Warm light-mote highlight & interactive glow |
-| `--accent-foreground` | `#1C1B22` | `#FBF9F6` | Text on solid accent buttons |
-| `--focus-ring` | `#E2B488` | `#7A4E48` | Visible `2px` keyboard focus ring (`offset: 3px`) |
+| `--bg-canvas` | `#F5F3EE` | `#101011` | Single flat warm off-white / warm near-black background |
+| `--text-primary` | `#141413` | `#F2F0EB` | Primary UI lines, active nav, headings (> 16:1 AAA) |
+| `--text-muted` | `#5C5A55` | `#95928C` | Secondary lines, metadata, inactive nav, tagline (> 6:1 AA+) |
+| `--bg-pill-hover` | `rgba(20, 20, 19, 0.06)` | `rgba(242, 240, 235, 0.08)` | Subtle borderless nav hover pill |
+| `--bg-code` | `rgba(20, 20, 19, 0.04)` | `rgba(242, 240, 235, 0.05)` | Subtle background tint for optional code excerpts only |
+| `--guide-line` | `rgba(20, 20, 19, 0.16)` | `rgba(242, 240, 235, 0.18)` | Thin `1px` vertical guide line for expanded Work sub-items |
+| `--dot-active` | `#141413` | `#F2F0EB` | Active nav indicator dot (`4px`) |
+| `--particle-primary` | `#1E1D1B` | `#EAE7E1` | WebGL particle primary uniform |
+| `--particle-secondary` | `#6E6B65` | `#8A8780` | WebGL particle depth/fade uniform |
+| `--focus-ring` | `#141413` | `#F2F0EB` | `2px solid` keyboard `:focus-visible` outline (`offset: 3px`) |
 
-- **Theme Toggle:** Persisted in `localStorage` with an inline pre-hydration script (zero flash of wrong theme), defaulting to system preference or Dark Mode (`#1C1B22`). WebGL particle uniforms smoothly interpolate when the theme toggles.
+- **Theme Persistence:** Stored in `localStorage` with an inline pre-hydration script in `layout.tsx` (zero theme flash). Defaults to Dark Mode (or system preference on first visit) and smoothly interpolates WebGL particle color uniforms on toggle.
 
-### 4.2 Typography Scale (Google Fonts via `next/font/google`)
+### 4.2 Typography (One Grotesk Sans)
+- **Primary & Only UI Font (`--font-sans`):** `Inter` via `next/font/google` (weights `400`, `500`, `600`).
+- **Code Excerpts Only (`--font-mono`):** System monospace stack (`ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`) — used strictly inside project case-study code blocks, never in frame UI.
 
-- **Display (`--font-display`):** `Cormorant Garamond` (weights `400`, `500`, `600`, italic `400`) — atmospheric, editorial storytelling voice.
-- **Body (`--font-sans`):** `Plus Jakarta Sans` (weights `400`, `500`, `600`, `700`) — crisp, modern readability.
-- **Metadata (`--font-mono`):** `JetBrains Mono` (weights `400`, `500`) — engine specs, dates, coordinates, index counters.
+| Token / Role | Size | Weight | Line Height | Tracking | Usage |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `--text-frame` | `0.875rem` (`14px`) | `500` (primary) / `400` (muted) | `1.5` | `-0.01em` | Corner blocks, left nav, Mode toggle, tagline |
+| `--text-frame-sub` | `0.8125rem` (`13px`) | `400` | `1.5` | `0em` | Work group labels, indented project sub-items |
+| `--text-body` | `0.9375rem` (`15px`) | `400` | `1.7` | `-0.005em` | Project summaries, technical explanations, About story |
+| `--text-section` | `1.125rem` (`18px`) | `500` | `1.35` | `-0.015em` | System headings, About section headings |
+| `--text-stage` | `clamp(1.75rem, 3.2vw, 2.75rem)` | `500` | `1.15` | `-0.025em` | Center-stage particle/DOM headlines, Project H1 |
 
-| Role | Fluid Size (`clamp`) | Line Height | Tracking | Font |
-| :--- | :--- | :--- | :--- | :--- |
-| `display-xl` | `clamp(3rem, 7vw, 6.25rem)` | `1.02` | `-0.025em` | Display |
-| `display-lg` | `clamp(2.25rem, 4.5vw, 4rem)` | `1.08` | `-0.02em` | Display |
-| `heading-md` | `clamp(1.5rem, 2.5vw, 2.25rem)` | `1.2` | `-0.015em` | Display / Sans |
-| `heading-sm` | `clamp(1.125rem, 1.5vw, 1.375rem)` | `1.3` | `-0.01em` | Sans `600` |
-| `body-lg` | `clamp(1.0625rem, 1.2vw, 1.25rem)` | `1.65` | `0em` | Sans `400` |
-| `body-md` | `1rem` (`16px`) | `1.7` | `0em` | Sans `400` |
-| `mono-sm` | `0.8125rem` (`13px`) | `1.4` | `0.06em` | Mono `500` (uppercase) |
+### 4.3 Spacing & Radii
+- `--frame-margin`: `clamp(1.25rem, 2vw, 2rem)` (`20px` mobile → `24px–32px` desktop)
+- `--content-max-w`: `45rem` (`720px`)
+- `--section-gap`: `clamp(3.5rem, 7vw, 6rem)`
+- `--radius-pill`: `9999px` (nav hover pill, Mode toggle switch)
+- `--radius-media`: `0.5rem` (`8px`, hero video & system media corners — zero borders)
 
-### 4.3 Spacing, Radii & Layout Grid
-- **Container Max Width:** `1360px` (`85rem`), fluid horizontal gutter `clamp(1.25rem, 4vw, 3.5rem)`.
-- **Section Vertical Rhythm:** `clamp(5rem, 10vw, 9rem)`.
-- **Radii:** `--radius-sm: 0.5rem` (8px), `--radius-md: 1rem` (16px), `--radius-lg: 1.5rem` (24px), `--radius-pill: 9999px`.
-
-### 4.4 Motion Tokens (Easing & Durations)
-- `--ease-editorial`: `cubic-bezier(0.22, 1, 0.36, 1)` (primary entrances & reveals)
-- `--ease-subtle`: `cubic-bezier(0.4, 0, 0.2, 1)` (hover, theme, color shifts)
-- `--ease-snappy`: `cubic-bezier(0.16, 1, 0.3, 1)` (menus, filter transitions, buttons)
-- `--dur-fast`: `180ms` | `--dur-base`: `380ms` | `--dur-slow`: `720ms` | `--dur-cinematic`: `1100ms`
+### 4.4 Motion Tokens
+- `--ease-settle`: `cubic-bezier(0.22, 1, 0.36, 1)` (particle resolve, text entrances, Work expansion)
+- `--ease-ui`: `cubic-bezier(0.4, 0, 0.2, 1)` (hover pill, theme toggle, color fades)
+- `--dur-fast`: `160ms` | `--dur-base`: `320ms` | `--dur-slow`: `680ms` | `--dur-opener`: `1600ms`
 
 ---
 
-## 5. Navigation Model
+## 5. WebGL Particle Stage & Performance Tiers
 
-- **Persistent Top Header:** Minimal, translucent (`backdrop-filter: blur(12px)`) bar with:
-  - Left: `REV.` wordmark link to `/`
-  - Center/Right (Desktop ≥ 768px): `Work`, `About`, `Contact` (active route underlined with `--accent-clay`)
-  - Far Right: Light/Dark Mode toggle button (`aria-label` + icon) and Mobile Menu trigger (`<button>` using `shadcn/ui` Sheet/Dialog on `< 768px`, fully keyboard-trapped and `Escape`-closable).
-- **Skip Link:** Visually hidden *"Skip to main content"* link (`#main-content`) visible on keyboard focus.
-- **Footer Navigation:** Mirrors all primary routes + Resume download + GitHub, LinkedIn, Facebook links.
+- **Client-Only Boundary:** `"use client"` + `next/dynamic(..., { ssr: false })`. Zero `window` access during SSR.
+- **Shaders (`src/webgl/shaders/`):** Separate shader files (`particleStage.vert.ts`, `particleStage.frag.ts`) with every uniform documented (`uTime`, `uPixelRatio`, `uMorphProgress`, `uDissolve`, `uPointer`, `uColorPrimary`, `uColorSecondary`).
+- **Opener & Section Transitions:**
+  1. **Intro:** Samples points from an offscreen canvas (`REV` emblem) and morphs from scattered noise into crisp formation (`--dur-opener`), then transitions to the Home state. `Skip intro` immediately sets `uMorphProgress = 1` and stores `rev_skip_intro=1` in `localStorage`.
+  2. **Headline Transitions:** On scroll section changes, particles briefly coalesce into the target center headline silhouette and dissolve out as the real DOM heading fades in (`opacity: 0 → 1`), guaranteeing selectable, accessible DOM text.
+  3. **Work Sub-Item Dissolve (Phase 5):** Lightweight canvas/shader dissolve or staggered particle-dust micro-effect as sub-items materialize, settling into crisp DOM links.
+- **Lifecycle & Resource Hygiene:**
+  - Clamp DPR (`<= 2` desktop, `<= 1.5` medium, `1` mobile).
+  - Pause rendering (`frameloop="demand"`) when tab is hidden (`document.hidden`) or canvas is offscreen (`IntersectionObserver`).
+  - Dispose every `BufferGeometry`, `ShaderMaterial`, and `DataTexture` on unmount.
 
----
+### 5.1 Particle Performance Tiers
 
-## 6. Signature WebGL Scene — *Labyrinth Light-Motes*
-
-- **Location & Loading:** Client-only (`"use client"`) loaded via `next/dynamic(..., { ssr: false })` inside `src/webgl/`. Never blocks first paint; shows a subtle CSS radial gradient backdrop immediately while Three.js initializes.
-- **Visual Concept:** A field of luminous particles (`THREE.Points` with custom `ShaderMaterial`) arranged in a subtle 3D labyrinthine crest/topography that gently breathes. Moving the pointer creates a soft gravitational ripple and lantern-warmth shift; scrolling through Act I → Act II smoothly disperses the crest along Z/Y depth (driven by a shared scroll progress ref, not React state re-renders).
-- **Shaders (`src/webgl/shaders/`):** Separate `.glsl` / `.ts` shader modules (`lightMotes.vert`, `lightMotes.frag`; the Lab-only `labyrinthFog` shaders were dropped with §3.5) with every uniform documented (`uTime`, `uPixelRatio`, `uScrollProgress`, `uPointer`, `uColorPrimary`, `uColorAccent`, `uThemeMix`).
-- **Performance & Lifecycle Rules:**
-  - Clamp DPR: `dpr={[1, 2]}` (capped at `1.5` on low tier).
-  - Pause rendering when offscreen (`IntersectionObserver`) or when `document.hidden === true` (`frameloop` switches to `"demand"` / paused).
-  - Strict `.dispose()` of all `BufferGeometry`, `ShaderMaterial`, and textures on unmount / route change.
-- **Device Performance Tiers:**
-  - **Tier High (Desktop GPU, `>= 1024px`, `hardwareConcurrency >= 6`):** `3,200` particles, DPR up to `2`, full curl-noise displacement + pointer ripple.
-  - **Tier Medium (Tablets / mid-range laptops, `768px–1023px`):** `1,600` particles, DPR up to `1.5`, simplified noise.
-  - **Tier Low (Mobile `< 768px` or `saveData` / low-core devices):** `650` particles, DPR `1`, static gentle drift (no pointer physics) — or pure CSS atmospheric fallback if WebGL context is unavailable.
-- **Mount Timing (user approved, 2026-12-20, Phase 6 Lighthouse fix):** Tier High / Medium mount the scene after window `load` once the main thread is idle. Tier Low mounts it only after the visitor's first scroll, tap, or key press (then on idle); until then, and for visitors who never interact, the CSS atmospheric backdrop is shown.
+| Tier | Detection Criteria | Particle Count | DPR Cap | Behavior |
+| :--- | :--- | ---: | ---: | :--- |
+| **Desktop (High)** | Viewport `≥ 1024px`, `hardwareConcurrency ≥ 6`, not `saveData` | `4,500` | `2` | Full opener morph, headline particle transitions, subtle pointer field |
+| **Mobile (Medium)** | Viewport `768px–1023px`, or `hardwareConcurrency 4–5` | `2,000` | `1.5` | Simplified morph + headline transitions, reduced noise octaves |
+| **Low-Power** | Viewport `< 768px`, `hardwareConcurrency < 4`, `saveData`, or weak GPU | `750` (or `0` CSS fallback) | `1` | Lightweight ambient drift mounted after idle/interaction; instant DOM headlines; falls back cleanly to flat background if WebGL fails |
 
 ---
 
-## 7. Motion Principles
+## 6. Responsive, Accessibility & Reduced Motion
 
-- **Strict Division of Labor (`GEMINI.md §6`):**
-  - **Motion (`motion/react`):** Component entrances, route/filter transitions, theme toggle icon morph, mobile menu, hover elevations.
-  - **GSAP + ScrollTrigger:** Scroll-linked narrative sequences on Home (Act I → Act II particle dispersion & editorial quote reveal, horizontal/staggered chapter transitions).
-  - **Rule:** Never animate the same DOM element with both Motion and GSAP.
-- **Smooth Scroll:** Lenis integrated cleanly with GSAP ScrollTrigger (`lenis.on('scroll', ScrollTrigger.update)`), automatically disabled on touch-only mobile if needed and **completely disabled** under `prefers-reduced-motion: reduce`.
-
----
-
-## 8. Accessibility & Reduced-Motion Fallbacks
-
-- **No-WebGL / No-JS Fallback:** Every page renders complete, semantic HTML (`<header>`, `<main>`, `<article>`, `<section>`, `<footer>`) with full copy, images, and navigation even if WebGL fails or JS is disabled.
+- **Mobile (`< 768px`, tested at `360px`):**
+  - Top-left identity block (name, role, 1-click links) collapses cleanly to the top edge with `--frame-margin` (`20px`).
+  - Left-edge nav becomes a minimal borderless text button (`Menu` / `Close`) at top-right; tapping opens a full-viewport flat-background borderless text menu containing `Home`, `Work` (with expandable groups), `About`, plus the top-right availability/location block and `Mode` switch.
+  - Bottom-right tagline & Mode switch collapse cleanly to the bottom flow so center content never overlaps fixed text.
+  - Zero horizontal scroll at `360px`, `768px`, `1280px`, `1920px`.
+- **Keyboard & Screen-Reader Accessibility:**
+  - Visually hidden `Skip to main content` link visible on `:focus-visible`.
+  - All nav links, Work expansion toggle (`aria-expanded`, `aria-controls`), Mode switch (`role="switch"`), and `Skip intro` button are native `<button>` / `<a>` elements with visible `2px` focus rings.
+  - All WebGL canvases are `aria-hidden="true"` and `pointer-events: none` (except interactive 404 stage, which also responds to keyboard focus/arrows); real DOM text carries all meaning.
 - **`prefers-reduced-motion: reduce`:**
-  - Disables Lenis smooth scroll, GSAP scroll-jacking/parallax, and particle animation.
-  - Renders a single static frame of the WebGL scene (or static radial atmospheric backdrop).
-  - Replaces slide/scale transitions with instant or subtle opacity fades (`<= 150ms`).
-- **Media & Controls:** Meaningful `alt` text on every image; no autoplay video without visible pause/mute control; no `<a href><button>` nesting; visible `:focus-visible` outlines on every interactive element.
+  - Zero WebGL particles (no canvas mounted).
+  - Lenis smooth scroll disabled; GSAP scroll-jacking disabled.
+  - Instant text visibility (zero particle morphs or dissolves), static scroll cue arrow.
+- **Performance Targets:** Lighthouse Performance `≥ 85` mobile, LCP `< 2.5s`, CLS `< 0.1`, first content readable within `< 2s` with WebGL off.
 
 ---
 
-## 9. Mobile Behavior & Performance Targets
+## 7. Explicit "Not Doing" List
 
-- **Tested Breakpoints:** `360px`, `768px`, `1280px`, `1920px` — strict `overflow-x: clip`, zero horizontal scroll.
-- **Mobile Layout:** Single-column editorial flow, generous tap targets (`>= 44×44px`), mobile Sheet navigation, Tier Low WebGL budget.
-- **Targets:** Lighthouse Performance `≥ 85` mobile, LCP `< 2.5s`, CLS `< 0.1`.
-- **Media Optimization Plan (Addressing `AUDIT.md` Heavy Assets):**
-  - Convert/serve all project PNGs (`23.8 MB` raw) through `next/image` (WebP/AVIF, responsive `sizes`, `priority` only on above-the-fold hero).
-  - Compress/transcode the 5 gameplay MP4s (`316.7 MB` raw, especially `compilation.mp4` at `132.7 MB`) into web-optimized H.264/MP4 (or WebM) targets (`< 5–10 MB` for reel, `< 15 MB` per project video) with static poster images and `preload="metadata"` so first paint and LCP are never blocked by video downloads.
-
----
-
-## 10. Explicit "Not Doing" List
-
-- **No fake content:** No invented clients, testimonials, awards, metrics, or dummy projects.
-- **No heavy 3D GLTF game models on first load:** Opener uses procedural lightweight geometry/particles so LCP stays `< 2.5s`.
-- **No sound autoplay:** Even though Mikhail composes music, no audio autoplays on page load.
-- **No custom cursor that hides the native pointer** or breaks accessibility/touch devices.
-- **No CMS or database backend:** Content lives cleanly in typed `src/content/` TypeScript modules.
-- **No Pixi.js or secondary UI libraries:** Strictly `shadcn/ui` + Radix UI and Three.js/R3F only.
-- **No deleting legacy root files** until every replacement phase passes verification and receives explicit user approval.
+- **NO Lab page:** No `/lab` route, no Lab nav item, no Lab components, no Lab content files, no references to Lab anywhere in the codebase.
+- **NO top navigation bars** (no horizontal header bar with background blur, border, or container chrome).
+- **NO sidebars with backgrounds or borders** (left nav is plain floating text only).
+- **NO bordered card grids** (Work index, skills, and project sections use open typography and whitespace, never boxed cards).
+- **NO Contact page** (Email and Résumé are reachable in one click from the fixed top-left frame on every page; pending user approval to retire `/contact` and Web3Forms).
+- **NO old visual design carryovers:** No `#37353E` / `#715A5A` rose-clay palette, no `Cormorant Garamond` serif display headers, no `Plus Jakarta Sans` + `JetBrains Mono` multi-font header chrome, no pill badges or glassmorphism panels from `docs/archive/DESIGN.old.md`.
+- **NO invented content:** Zero fabricated projects, team sizes, durations, metrics, code snippets, or links; all missing data uses explicit `{{PLACEHOLDER}}` tokens.

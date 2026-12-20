@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
         destination: "/work/simple-shooting-game",
         permanent: true,
       },
+      { source: "/lab", destination: "/work", permanent: true },
+      { source: "/contact", destination: "/about", permanent: true },
     ];
   },
 };
