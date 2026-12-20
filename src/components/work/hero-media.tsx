@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { heroMediaLabels } from "@/content/pages";
@@ -51,24 +52,36 @@ export function HeroMedia({ video }: HeroMediaProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <video
-        ref={videoRef}
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        poster={video.poster.src}
-        width={video.poster.width}
-        height={video.poster.height}
-        aria-label={video.label}
-        aria-describedby={descriptionId}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        className="aspect-video h-auto w-full rounded-media bg-pill-hover object-cover"
-      >
-        <source src={video.src} type={video.type} />
-        {heroMediaLabels.videoFallback}
-      </video>
+      <div className="relative aspect-video w-full overflow-hidden rounded-media bg-pill-hover">
+        {/*
+         * Poster layer: optimized, responsive, and preloaded so it paints as the
+         * LCP. Decorative here (`alt=""`) because the video below already carries
+         * the same description through `aria-describedby`.
+         */}
+        <Image
+          src={video.poster.src}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 720px, 100vw"
+          preload
+          className="object-cover"
+        />
+        <video
+          ref={videoRef}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label={video.label}
+          aria-describedby={descriptionId}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          className="absolute inset-0 h-full w-full object-cover"
+        >
+          <source src={video.src} type={video.type} />
+          {heroMediaLabels.videoFallback}
+        </video>
+      </div>
       <p id={descriptionId} className="sr-only">
         {video.poster.alt}
       </p>

@@ -190,3 +190,87 @@ Automated check: all 68 sentences of legacy page copy are present in the rendere
 | Root `img/`, `vid/`, `doc/` | Ported to `public/` (see §7.2). **Deleted (user approved, 2026-12-21)** via `git rm`; the uncompressed original videos remain in git history (Git LFS). |
 
 Post-deletion re-check: `tsc --noEmit`, `lint`, `build` pass; all 5 legacy URLs still `308` → `200`; all `public/` assets `200`; structured parity unchanged (70/73, same 3 known items).
+
+---
+
+## 8. Phase 6 (Redesign) — Parity, Redirect & QA Sign-Off
+
+> Checked 2026-12-21 on branch `redesign` against the current `DESIGN.md` / `PLAN.md`, using the production build (`pnpm run build` + `next start`), Playwright (Chromium headless), and `fetch`.
+> **Status: NOT signed off.** All automated checks pass after the 2026-12-21 fixes (§8.4, §8.5). Content parity complete. Remaining blocker: Lighthouse not yet run (§8.7). PLAN.md Phase 6 stays unchecked.
+
+### 8.1 Redirects (PLAN Phase 6, criterion 2)
+| Source | Redirect | Final status |
+| :--- | :--- | :--- |
+| `/index.html` | `308` → `/` | `200` |
+| `/pages/bol-page.html` | `308` → `/work/bringer-of-light` | `200` |
+| `/pages/ta-page.html` | `308` → `/work/tank-attack` | `200` |
+| `/pages/ac-page.html` | `308` → `/work/action-combat-game` | `200` |
+| `/pages/ssg-page.html` | `308` → `/work/simple-shooting-game` | `200` |
+| `/lab` | `308` → `/work` | `200` |
+| `/contact` | `308` → `/about` | `200` |
+
+Unknown routes (e.g. `/does-not-exist`) return `404` with the custom page. **Pass.**
+
+### 8.2 Lab References (criterion 3)
+`Select-String` over `src/` for `\blab\b`: 0 matches. No file in `src/` or `public/` has "lab" in its name. `public/` contains no text files. **Pass.**
+
+### 8.3 Content Parity (criterion 1)
+| AUDIT §3 item | Where it lives now | Result |
+| :--- | :--- | :--- |
+| §3.1 Brand `REV.` | `site.brand`, page titles, OG | Live |
+| §3.1 Tagline (README) | `site.tagline` → meta/OG description only | Live as meta/OG description; not shown as visible text (user decision, 2026-12-21). The bottom-right frame tagline is a separate `{{TAGLINE_LINE_1}}` / `{{TAGLINE_LINE_2}}` placeholder. |
+| §3.1 Hero headline, role line, intro | `/about` intro; Home landing heading | Live |
+| §3.1 About Me, Who Am I?, career start, philosophy, tools (6), hobbies | `/about` story sections | Live (proofread copy, user approved) |
+| §3.1 Footer copyright | `/about` links section | Live |
+| §3.2 Skills (10) | `/about` grouped Engine / Languages / Tools / Disciplines | Live (all 10 titles + descriptions) |
+| §3.3 Projects (4) | `/work` index, `/work/[slug]` shared 8-section template, side-nav Work group | Live (genre, engine, date, copy, image, video, poster) |
+| §3.4 GitHub, LinkedIn | Top-left frame (every page) + `/about` | Live |
+| §3.4 Facebook | `/about` links section | Live |
+| §3.4 Résumé `/doc/Reveche-Resume.pdf` | Top-left frame (every page) + `/about` | Live |
+| §3.4 Contact form (Web3Forms) | Retired with `/contact` (Phase 1); `/contact` → `/about` | **dropped (user approved)**, 2026-12-21. Email and Résumé are 1 click away in the top-left frame on every page. |
+| §3.5 Portraits, project images, 5 videos + posters, résumé | `public/` | Live (unchanged from §7.2) |
+| §3.5 `home-dot*.png`, `project7.png` | — | Dropped (user approved) |
+
+### 8.4 Responsive / Mode / Motion / WebGL Sweep (criterion 4)
+Matrix: 8 routes (`/`, `/work`, 4 project pages, `/about`, 404) × `360 / 768 / 1280 / 1920px` × light/dark × motion/reduced-motion × WebGL on/off = 256 page loads.
+
+| Check | Result |
+| :--- | :--- |
+| Horizontal scroll | Pass: 0 of 256 loads. First run failed on all 4 `/work/[slug]` pages at `360px` (scrollWidth 412) and `768px` (799), because unbreakable `{{PLACEHOLDER_ROLE}}` / `{{PLACEHOLDER_TEAM_SIZE}}` / `{{PLACEHOLDER_DURATION}}` strings overflowed the "At a glance" grid. Fixed (user approved) in `src/components/work/project-template.tsx`: grid items `min-w-0`, values `wrap-anywhere`. |
+| WCAG AA text contrast (≥ 4.5:1, every visible text node vs canvas) | Pass: 0 failures. Canvas `rgb(245,243,238)` light / `rgb(16,16,17)` dark. |
+| Theme follows mode | Pass (0 mismatches) |
+| First content (`main h1/h2` visible) | Pass: max 346 ms across all loads, including WebGL off |
+| Reduced motion | Pass: 0 canvases mounted on every route |
+| WebGL off | Pass: 0 canvases, all content renders, 0 page errors |
+| WebGL on (motion) | Canvas on `/` and 404 at `≥ 768px`; low-power tier (`< 768px`) mounts none on load |
+| Runtime errors | 0 page errors |
+| Unique `<title>`, meta description, OG image | Pass on all 8 routes |
+
+### 8.5 Performance (criterion 5)
+Lighthouse is **not installed** and was not run: **pending user approval.**
+Proxy measured with Playwright (360×740, DPR 2, 4× CPU throttle, ~1.6 Mbps / 150 ms network, dark mode):
+
+LCP median of 3 runs, cache disabled:
+
+| Route | LCP element | LCP before | LCP after fix | CLS |
+| :--- | :--- | ---: | ---: | ---: |
+| `/` | `h1#home-heading` | 704 ms | 712 ms | 0 |
+| `/work` | hero poster | **2592 ms** | 824 ms | 0 |
+| `/work/bringer-of-light` | hero poster | **3068 ms** | 1020 ms | 0 |
+| `/work/action-combat-game` | hero poster | 2172 ms | 824 ms | 0 |
+| `/work/simple-shooting-game` | hero poster | 1940 ms | 796 ms | 0 |
+| `/work/tank-attack` | hero poster | 1704 ms | 784 ms | 0 |
+| `/about` | portrait `rev-2.jpg` | 812 ms | 824 ms | 0 |
+| 404 | — | 560 ms | 612 ms | 0.0002 |
+
+Cause (confirmed): on every `/work` route the LCP element was the `<video poster>`, a raw 1280px JPEG fetched at low priority, so LCP scaled with poster size (`proj-1.jpg` 163 KB → 3.07 s; `proj-tanks.jpg` 66 KB → 1.70 s). Fix (user approved) in `src/components/work/hero-media.tsx`: the poster now renders as a preloaded, responsive `next/image` layer (`fill`, `sizes`, `preload`; served as an optimized 750w variant on mobile) under the video, which paints over it once frames load. LCP < 2.5 s and CLS < 0.1 on every route in this proxy. This is not a Lighthouse score; the Performance ≥ 85 target is still unverified.
+
+### 8.6 Cleanup (user approved, 2026-12-21)
+- Removed dependencies with zero imports in `src/` via `pnpm remove`: `class-variance-authority`, `lucide-react`, `radix-ui`, `@react-three/drei`. `tsc`, lint, and build pass afterward.
+- `docs/archive/` (`DESIGN.old.md`, `PLAN.old.md`, referenced by `DESIGN.md`) committed instead of deleted.
+- Pre-existing, unchanged: `pnpm peers check` reports `eslint@10.17.0` outside the declared peer range of `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, and `eslint-plugin-react` (via `eslint-config-next`). Lint runs clean.
+
+### 8.7 Open Items Blocking Sign-Off
+1. Run Lighthouse mobile (needs approval to run a tool not in `package.json`).
+
+Resolved 2026-12-21: §3.4 contact form marked dropped (user approved); README tagline stays meta/OG only (user decision).

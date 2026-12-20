@@ -69,9 +69,9 @@ export function ProjectTemplate({ project, previous, next }: ProjectTemplateProp
         </h2>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
           {GLANCE_KEYS.map((key) => (
-            <div key={key} className="flex flex-col">
+            <div key={key} className="flex min-w-0 flex-col">
               <dt className="text-frame-sub text-text-muted">{projectTemplate.atAGlanceLabels[key]}</dt>
-              <dd className="text-text-primary">{glanceValue(project.atAGlance, key)}</dd>
+              <dd className="text-text-primary wrap-anywhere">{glanceValue(project.atAGlance, key)}</dd>
             </div>
           ))}
         </dl>
