@@ -147,13 +147,34 @@ export type Profile = {
   hobbies: ProseSection;
 };
 
-export type SkillGroupId = "engineering-systems" | "worldbuilding-art";
+/**
+ * A visible `{{PLACEHOLDER}}` token for content the user has not supplied yet.
+ * Typed so tokens can never be confused with real URLs or assets.
+ */
+export type PlaceholderToken = `{{${string}}}`;
 
-export type SkillGroup = {
-  id: SkillGroupId;
-  label: string;
+/* ------------------------------------------------------------------
+   Skills (DESIGN.md §3.4): Engine / Languages / Tools + Disciplines.
+   ------------------------------------------------------------------ */
+
+export type SkillGroupId = "engine" | "languages" | "tools" | "disciplines";
+
+/** One named technology inside a technical skill group. */
+export type TechnicalSkill = {
+  name: string;
+  /** Optional parenthetical scope, e.g. what the tool is used for. */
+  detail?: string;
 };
 
+/** An About-page skill group; technical groups list named technologies. */
+export type TechnicalSkillGroup = {
+  id: SkillGroupId;
+  label: string;
+  /** Named technologies; empty for the Disciplines group. */
+  items: TechnicalSkill[];
+};
+
+/** One of the 10 legacy skills, kept verbatim and filed under a group. */
 export type Skill = {
   id: string;
   title: string;
@@ -161,31 +182,88 @@ export type Skill = {
   group: SkillGroupId;
 };
 
+/* ------------------------------------------------------------------
+   Projects (DESIGN.md §3.3): one ProjectCaseStudy per file.
+   ------------------------------------------------------------------ */
+
 export type GameEngine = "Unreal Engine 5" | "Unreal Engine 4";
 
 export type ProjectStatus = "ongoing" | "completed";
 
-export type Project = {
+/** Typographic key/value strip: Role, Team Size, Duration, Engine, Language, Status. */
+export type AtAGlance = {
+  role: string;
+  teamSize: string;
+  duration: string;
+  engine: GameEngine;
+  language: string;
+  status: ProjectStatus;
+};
+
+/** Optional short code excerpt shown in a monospace block. */
+export type CodeExcerpt = {
+  /** Language name shown above the block (e.g. `C++`). */
+  language: string;
+  code: string;
+};
+
+export type SystemBreakdownItem = {
+  title: string;
+  /** Screenshot or still with meaningful `alt`, or a placeholder token. */
+  media: ImageAsset | PlaceholderToken;
+  /** Technical explanation paragraphs. */
+  explanation: string[];
+  code?: CodeExcerpt;
+};
+
+export type ChallengeSolution = {
+  challenge: string;
+  solution: string;
+};
+
+/** Plain-text project links; a missing key means the link does not exist yet. */
+export type ProjectLinks = {
+  build?: string;
+  repository?: string;
+  devlog?: string;
+};
+
+export type ProjectCaseStudy = {
   slug: string;
   title: string;
   /** Genre labels exactly as listed on the legacy detail page. */
   genres: string[];
-  engine: GameEngine;
   /** ISO 8601 calendar date (`YYYY-MM-DD`). */
   date: string;
   /** Human-readable date as shown on the legacy site. */
   dateLabel: string;
-  status: ProjectStatus;
-  /** Short card summary (legacy home-page card copy). */
-  summary: string;
-  /** Full case-study narrative paragraphs. */
-  body: string[];
-  /** Systems and mechanics implemented, rendered as pills. */
-  systems: string[];
+  /** One-line technical scope for the Work index (DESIGN.md §3.2). */
+  scope: string;
+  /** Cover screenshot: Work index hover preview and OG image. */
   image: ImageAsset;
+  /** 1. Hero media. */
   video: VideoAsset;
+  /** 2. At a glance. */
+  atAGlance: AtAGlance;
+  /** 3. Summary paragraphs. */
+  summary: string[];
+  /** 4. Systems breakdown (2–4 items). */
+  systems: SystemBreakdownItem[];
+  /** 5. Challenges & solutions. */
+  challenges: ChallengeSolution[];
+  /** 6. Results & learnings paragraphs. */
+  learnings: string[];
+  /** 7. Links. */
+  links: ProjectLinks;
   /** Legacy URL that must redirect to `/work/[slug]`. */
   legacyPath: string;
+};
+
+/** A Work group as rendered on the Work index (DESIGN.md §3.2). Hidden while empty. */
+export type ProjectGroup = {
+  id: string;
+  label: string;
+  projects: ProjectCaseStudy[];
 };
 
 export type ShowreelContent = {
@@ -193,7 +271,7 @@ export type ShowreelContent = {
 };
 
 /* ------------------------------------------------------------------
-   Page-level copy (Phase 3): titles, meta, headings, labels, messages.
+   Page-level copy: titles, meta, headings, labels, messages.
    ------------------------------------------------------------------ */
 
 /** Per-route `<title>` segment and meta description. */
@@ -208,127 +286,63 @@ export type CtaLink = {
   href: string;
 };
 
-/** Small editorial heading group used at the top of a section. */
-export type SectionIntro = {
-  /** Monospace eyebrow above the heading. */
-  eyebrow: string;
-  heading: string;
-};
-
 export type HomePageContent = {
-  hero: {
-    scrollCue: string;
-    exploreCta: CtaLink;
+  /** Opener landing state (DESIGN.md §3.1). */
+  landing: {
+    heading: string;
   };
-  philosophy: {
-    eyebrow: string;
-    aboutLink: CtaLink;
-  };
-  showreel: SectionIntro;
-  showcase: SectionIntro & {
-    flagshipLabel: string;
-    viewProjectLabel: string;
-    viewAll: CtaLink;
-  };
-  disciplines: SectionIntro & {
-    toolsHeading: string;
-  };
-  closing: SectionIntro & {
-    body: string;
+  /** First scroll-story section. */
+  gallery: {
+    heading: string;
+    yearRange: string;
+    craftStatement: string;
     cta: CtaLink;
   };
 };
 
-/** Labels for project metadata fields (engine, genre, date, status). */
-export type ProjectMetaLabels = {
-  engine: string;
-  genre: string;
-  date: string;
-  year: string;
-  status: string;
-  statusValues: Record<ProjectStatus, string>;
-};
-
-export type WorkFilter = {
-  id: string;
-  label: string;
-  /** Project slugs shown when this filter is active. */
-  slugs: string[];
-};
-
 export type WorkPageContent = {
   meta: PageMeta;
-  intro: SectionIntro & {
-    body: string;
-    countLabel: string;
-  };
-  filtersLabel: string;
-  filters: WorkFilter[];
-  /** Announced to screen readers after filtering; `%n` = visible count. */
-  resultsAnnouncement: string;
-  viewProjectLabel: string;
+  heading: string;
 };
 
-export type ProjectDetailContent = {
+/** Labels for the shared project template (DESIGN.md §3.3). */
+export type ProjectTemplateContent = {
   backLink: CtaLink;
-  gameplayHeading: string;
-  storyHeading: string;
+  atAGlanceHeading: string;
+  atAGlanceLabels: Record<keyof AtAGlance, string>;
+  statusValues: Record<ProjectStatus, string>;
+  summaryHeading: string;
   systemsHeading: string;
-  nextProjectLabel: string;
+  challengesHeading: string;
+  challengeLabel: string;
+  solutionLabel: string;
+  learningsHeading: string;
+  linksHeading: string;
+  linkLabels: Record<keyof ProjectLinks, string>;
+  /** Shown while a project has no links yet. */
+  noLinks: PlaceholderToken;
+  paginationLabel: string;
+  previousLabel: string;
+  nextLabel: string;
+};
+
+/** Labels for the hero video player. */
+export type HeroMediaLabels = {
+  play: string;
+  pause: string;
   videoFallback: string;
 };
 
 export type AboutPageContent = {
   meta: PageMeta;
-  eyebrow: string;
-  originEyebrow: string;
-  philosophyEyebrow: string;
-  craftEyebrow: string;
-  skillsEyebrow: string;
-  closing: SectionIntro & {
-    contactCta: CtaLink;
-  };
-};
-
-export type ContactFormField = {
-  label: string;
-  placeholder: string;
-  /** Shown when the field fails validation. */
-  error: string;
-};
-
-export type ContactPageContent = {
-  meta: PageMeta;
-  intro: SectionIntro & {
-    availability: string;
-  };
-  locationLabel: string;
-  socialsLabel: string;
-  formHeading: string;
-  form: {
-    /** Sender name passed to Web3Forms (`from_name`), kept from legacy. */
-    fromName: string;
-    fields: {
-      name: ContactFormField;
-      email: ContactFormField;
-      subject: ContactFormField;
-      message: ContactFormField;
-    };
-    requiredHint: string;
-    submitLabel: string;
-    submittingLabel: string;
-    successMessage: string;
-    errorMessage: string;
-    /** Shown when `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` is not configured. */
-    unavailableMessage: string;
-  };
+  skillsHeading: string;
+  linksHeading: string;
+  emailLabel: string;
 };
 
 export type NotFoundContent = {
   meta: PageMeta;
-  eyebrow: string;
   heading: string;
-  message: string;
   primaryCta: CtaLink;
   secondaryCta: CtaLink;
 };

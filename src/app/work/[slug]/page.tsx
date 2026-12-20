@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { projectDetail } from "@/content/pages";
+import { ProjectTemplate } from "@/components/work/project-template";
 import { projects } from "@/content/projects";
 
 type ProjectPageProps = {
@@ -23,12 +22,13 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   if (!project) {
     return {};
   }
+  const description = project.summary[0];
   return {
     title: project.title,
-    description: project.summary,
+    description,
     openGraph: {
       title: project.title,
-      description: project.summary,
+      description,
       images: [
         {
           url: project.image.src,
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   };
 }
 
-/* Phase 1 shell: title + summary; Phase 3 renders the shared 8-section template. */
+/* DESIGN.md §3.3: every project renders through the one shared template. */
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const index = findProjectIndex(slug);
@@ -49,26 +49,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     notFound();
   }
 
-  const project = projects[index];
-
   return (
-    <article
-      aria-labelledby="project-heading"
-      className="mx-auto flex w-full max-w-[var(--content-max-w)] flex-col gap-6 px-[var(--frame-margin)] py-[var(--section-gap)]"
-    >
-      <Link
-        href={projectDetail.backLink.href}
-        className="inline-flex min-h-11 w-fit items-center text-text-muted underline-offset-4 hover:text-text-primary hover:underline"
-      >
-        {projectDetail.backLink.label}
-      </Link>
-      <h1 id="project-heading" className="text-stage text-text-primary">
-        {project.title}
-      </h1>
-      <p className="text-text-muted">
-        {project.engine} · <time dateTime={project.date}>{project.dateLabel}</time>
-      </p>
-      <p>{project.summary}</p>
-    </article>
+    <ProjectTemplate
+      project={projects[index]}
+      previous={index > 0 ? projects[index - 1] : undefined}
+      next={index < projects.length - 1 ? projects[index + 1] : undefined}
+    />
   );
 }

@@ -117,7 +117,7 @@ Build the persistent, full-viewport corner-anchored frame and left-edge borderle
 
 ## Phase 3 — Content Pages (Home, Work, Shared Project Template, About, 404)
 
-- [ ] **Status:** Pending
+- [x] **Status:** Done (2026-12-21 — typecheck, lint, build all passed)
 
 ### Goal
 Refactor project content into one typed file per project in `src/content/projects/` following the mandatory 8-section shared template, and build all static DOM pages (`Home`, `Work`, `/work/[slug]`, `About`, `404`) populated from `AUDIT.md` with explicit `{{PLACEHOLDER}}` tokens for missing fields.
