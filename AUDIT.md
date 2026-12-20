@@ -196,7 +196,7 @@ Post-deletion re-check: `tsc --noEmit`, `lint`, `build` pass; all 5 legacy URLs 
 ## 8. Phase 6 (Redesign) — Parity, Redirect & QA Sign-Off
 
 > Checked 2026-12-21 on branch `redesign` against the current `DESIGN.md` / `PLAN.md`, using the production build (`pnpm run build` + `next start`), Playwright (Chromium headless), and `fetch`.
-> **Status: NOT signed off.** All automated checks pass after the 2026-12-21 fixes (§8.4, §8.5). Content parity complete. Remaining blocker: Lighthouse not yet run (§8.7). PLAN.md Phase 6 stays unchecked.
+> **Status: Signed off (2026-12-21).** Content parity complete; all redirect, responsive, accessibility, reduced-motion, and Lighthouse mobile checks pass (§8.1–§8.5). PLAN.md Phase 6 marked done.
 
 ### 8.1 Redirects (PLAN Phase 6, criterion 2)
 | Source | Redirect | Final status |
@@ -247,8 +247,28 @@ Matrix: 8 routes (`/`, `/work`, 4 project pages, `/about`, 404) × `360 / 768 / 
 | Unique `<title>`, meta description, OG image | Pass on all 8 routes |
 
 ### 8.5 Performance (criterion 5)
-Lighthouse is **not installed** and was not run: **pending user approval.**
-Proxy measured with Playwright (360×740, DPR 2, 4× CPU throttle, ~1.6 Mbps / 150 ms network, dark mode):
+
+#### Lighthouse (mobile)
+Run 2026-12-21 (user approved) via `pnpm dlx lighthouse` (temporary, not added to `package.json`): default mobile form factor, simulated throttling, headless Microsoft Edge (`CHROME_PATH`; no Chrome installed), production build. `--ignore-status-code` so the intentional `404` page is audited.
+
+| Route | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `/` | 93 | 100 | 96 | 100 | 0.8 s | 0 | 300 ms |
+| `/work` | 97 | 100 | 96 | 100 | 2.1 s | 0 | 150 ms |
+| `/work/bringer-of-light` | 100 | 100 | 96 | 100 | 1.5 s | 0 | 90 ms |
+| `/work/action-combat-game` | 100 | 100 | 96 | 100 | 1.2 s | 0 | 50 ms |
+| `/work/simple-shooting-game` | 100 | 100 | 96 | 100 | 1.2 s | 0 | 90 ms |
+| `/work/tank-attack` | 98 | 100 | 96 | 100 | 1.0 s | 0 | 160 ms |
+| `/about` | 99 | 100 | 96 | 100 | 1.3 s | 0 | 100 ms |
+| 404 | 98 | 100 | 96 | 50 | 0.8 s | 0.023 | 160 ms |
+
+Targets (Performance ≥ 85, LCP < 2.5 s, CLS < 0.1): **Pass on every route.**
+- Best Practices 96 everywhere: the only failing audit is `errors-in-console`, caused by a `404` for `/favicon.ico` (the site has no favicon).
+- 404 SEO 50 is expected: the page returns HTTP `404` and Next.js marks it `noindex`.
+- Lighthouse warned that the test machine's CPU is slower than it expects; this can only lower the scores.
+
+#### Playwright proxy
+Measured with Playwright (360×740, DPR 2, 4× CPU throttle, ~1.6 Mbps / 150 ms network, dark mode):
 
 LCP median of 3 runs, cache disabled:
 
@@ -263,14 +283,16 @@ LCP median of 3 runs, cache disabled:
 | `/about` | portrait `rev-2.jpg` | 812 ms | 824 ms | 0 |
 | 404 | — | 560 ms | 612 ms | 0.0002 |
 
-Cause (confirmed): on every `/work` route the LCP element was the `<video poster>`, a raw 1280px JPEG fetched at low priority, so LCP scaled with poster size (`proj-1.jpg` 163 KB → 3.07 s; `proj-tanks.jpg` 66 KB → 1.70 s). Fix (user approved) in `src/components/work/hero-media.tsx`: the poster now renders as a preloaded, responsive `next/image` layer (`fill`, `sizes`, `preload`; served as an optimized 750w variant on mobile) under the video, which paints over it once frames load. LCP < 2.5 s and CLS < 0.1 on every route in this proxy. This is not a Lighthouse score; the Performance ≥ 85 target is still unverified.
+Cause (confirmed): on every `/work` route the LCP element was the `<video poster>`, a raw 1280px JPEG fetched at low priority, so LCP scaled with poster size (`proj-1.jpg` 163 KB → 3.07 s; `proj-tanks.jpg` 66 KB → 1.70 s). Fix (user approved) in `src/components/work/hero-media.tsx`: the poster now renders as a preloaded, responsive `next/image` layer (`fill`, `sizes`, `preload`; served as an optimized 750w variant on mobile) under the video, which paints over it once frames load. LCP < 2.5 s and CLS < 0.1 on every route in this proxy; confirmed by Lighthouse above.
 
 ### 8.6 Cleanup (user approved, 2026-12-21)
 - Removed dependencies with zero imports in `src/` via `pnpm remove`: `class-variance-authority`, `lucide-react`, `radix-ui`, `@react-three/drei`. `tsc`, lint, and build pass afterward.
 - `docs/archive/` (`DESIGN.old.md`, `PLAN.old.md`, referenced by `DESIGN.md`) committed instead of deleted.
 - Pre-existing, unchanged: `pnpm peers check` reports `eslint@10.17.0` outside the declared peer range of `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, and `eslint-plugin-react` (via `eslint-config-next`). Lint runs clean.
 
-### 8.7 Open Items Blocking Sign-Off
-1. Run Lighthouse mobile (needs approval to run a tool not in `package.json`).
+### 8.7 Open Items
+None blocking sign-off.
 
-Resolved 2026-12-21: §3.4 contact form marked dropped (user approved); README tagline stays meta/OG only (user decision).
+Resolved 2026-12-21: §3.4 contact form marked dropped (user approved); README tagline stays meta/OG only (user decision); `DESIGN.md` §7 updated to record `/contact` as retired (user approved); Lighthouse mobile run and passed.
+
+Not blocking (outside Phase 6): the site has no favicon, so `/favicon.ico` returns `404`.

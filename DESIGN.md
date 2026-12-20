@@ -190,6 +190,6 @@ Defined as CSS custom properties in `src/app/globals.css`. Every foreground/back
 - **NO top navigation bars** (no horizontal header bar with background blur, border, or container chrome).
 - **NO sidebars with backgrounds or borders** (left nav is plain floating text only).
 - **NO bordered card grids** (Work index, skills, and project sections use open typography and whitespace, never boxed cards).
-- **NO Contact page** (Email and Résumé are reachable in one click from the fixed top-left frame on every page; pending user approval to retire `/contact` and Web3Forms).
+- **NO Contact page** (Email and Résumé are reachable in one click from the fixed top-left frame on every page; `/contact` and the Web3Forms contact form are retired, user approved 2026-12-21, and `/contact` redirects `308` → `/about`).
 - **NO old visual design carryovers:** No `#37353E` / `#715A5A` rose-clay palette, no `Cormorant Garamond` serif display headers, no `Plus Jakarta Sans` + `JetBrains Mono` multi-font header chrome, no pill badges or glassmorphism panels from `docs/archive/DESIGN.old.md`.
 - **NO invented content:** Zero fabricated projects, team sizes, durations, metrics, code snippets, or links; all missing data uses explicit `{{PLACEHOLDER}}` tokens.

@@ -229,7 +229,7 @@ Add the particle/dissolve transition for expanding `Work` nav sub-items, gentle 
 
 ## Phase 6 — Parity Check, Redirect Verification, Performance QA & Cleanup
 
-- [ ] **Status:** Pending
+- [x] **Status:** Done (2026-12-21 — parity, redirects, responsive/a11y sweep, Lighthouse mobile, Lab search, typecheck, lint, build all passed; see `AUDIT.md` §8)
 
 ### Goal
 Verify 100% content parity against `AUDIT.md`, confirm every legacy and removed-route redirect works, verify responsive layout (`360px`, `768px`, `1280px`, `1920px`), accessibility, reduced-motion, and Lighthouse performance targets, and remove any remaining retired files after explicit user approval.
