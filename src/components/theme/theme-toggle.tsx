@@ -1,45 +1,30 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
-import { useAnimate } from "motion/react";
-
 import { useTheme } from "@/components/theme/theme-provider";
-import { Button } from "@/components/ui/button";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { duration, ease } from "@/lib/motion-tokens";
 
+/*
+ * DESIGN.md §2.1 bottom-left `Mode` switch: plain text label, hairline track,
+ * sliding dot. `aria-checked` is true in dark mode. The dot position is driven
+ * by the `.dark` class (not React state) so the first paint is always correct.
+ */
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
-  const nextTheme = theme === "dark" ? "light" : "dark";
-  const [iconScope, animate] = useAnimate<HTMLSpanElement>();
-  const reducedMotion = useReducedMotion();
-
-  const handleClick = () => {
-    toggleTheme();
-    /* Icon morph (DESIGN.md §7) only on user toggles, never on first paint. */
-    if (!reducedMotion) {
-      animate(
-        iconScope.current,
-        { rotate: [-90, 0], scale: [0.6, 1], opacity: [0, 1] },
-        { duration: duration.base, ease: ease.snappy },
-      );
-    }
-  };
 
   return (
-    <Button
+    <button
       type="button"
-      variant="ghost"
-      size="icon"
-      className="size-11 rounded-pill"
-      onClick={handleClick}
-      aria-label={`Switch to ${nextTheme} theme`}
+      role="switch"
+      aria-checked={theme === "dark"}
+      onClick={toggleTheme}
+      className="inline-flex min-h-11 items-center gap-3 rounded-pill px-2 text-frame font-normal text-text-muted transition-colors duration-[var(--dur-fast)] ease-ui hover:bg-pill-hover hover:text-text-primary"
     >
-      <span ref={iconScope} className="inline-flex">
-        {/* Icons swap via the .dark class so the first paint is always correct. */}
-        <Sun className="hidden size-5 dark:block" aria-hidden="true" />
-        <Moon className="block size-5 dark:hidden" aria-hidden="true" />
+      Mode
+      <span
+        aria-hidden="true"
+        className="relative inline-flex h-4 w-7 items-center rounded-pill ring-1 ring-guide-line ring-inset"
+      >
+        <span className="absolute left-[3px] size-2.5 rounded-pill bg-dot-active transition-transform duration-[var(--dur-base)] ease-ui dark:translate-x-3" />
       </span>
-    </Button>
+    </button>
   );
 }

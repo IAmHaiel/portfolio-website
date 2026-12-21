@@ -12,14 +12,12 @@ export const contentType = "image/png";
 
 /*
  * ImageResponse cannot read CSS custom properties, so the dark-mode
- * token values from DESIGN.md §4.1 are mirrored here.
+ * token values from DESIGN.md §4.1 are mirrored here (flat, no gradients).
  */
 const tokens = {
-  bgCanvas: "#1C1B22",
-  textPrimary: "#ECEAE6",
-  textSecondary: "#B5B2BC",
-  accentClay: "#C4938B",
-  accentEmber: "#E2B488",
+  bgCanvas: "#101011",
+  textPrimary: "#F2F0EB",
+  textMuted: "#95928C",
 };
 
 export default function OpengraphImage() {
@@ -33,16 +31,16 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 80,
-          background: `radial-gradient(circle at 75% 30%, ${tokens.accentEmber}40, ${tokens.bgCanvas} 55%)`,
+          background: tokens.bgCanvas,
           color: tokens.textPrimary,
         }}
       >
-        <div style={{ display: "flex", fontSize: 40, color: tokens.accentClay }}>{site.brand}</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ display: "flex", fontSize: 72, lineHeight: 1.05 }}>{site.ownerName}</div>
-          <div style={{ display: "flex", fontSize: 36, color: tokens.textSecondary }}>
-            {site.role}
+        <div style={{ display: "flex", fontSize: 32, color: tokens.textMuted }}>{site.brand}</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <div style={{ display: "flex", fontSize: 72, lineHeight: 1.1, letterSpacing: "-0.025em" }}>
+            {site.ownerName}
           </div>
+          <div style={{ display: "flex", fontSize: 34, color: tokens.textMuted }}>{site.role}</div>
         </div>
       </div>
     ),

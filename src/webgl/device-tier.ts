@@ -1,33 +1,58 @@
 import type { Dpr } from "@react-three/fiber";
 
 /*
- * Device performance tiers for the Labyrinth Light-Motes scene (DESIGN.md §6).
+ * Device performance tiers for the particle stage (DESIGN.md §5.1).
  * Browser-only: call from client effects / client-only modules, never during SSR.
  */
 
 export type DeviceTier = "high" | "medium" | "low";
 
 export type TierSettings = {
-  /** Number of light-motes (THREE.Points vertices). */
+  /** Number of particles (THREE.Points vertices). */
   particleCount: number;
   /** Device pixel ratio clamp passed to the R3F <Canvas dpr>. */
   dpr: Dpr;
   /**
-   * Shader detail level, compiled in as the MOTES_DETAIL define:
-   * 2 = full curl-noise displacement, 1 = simplified noise, 0 = static gentle drift.
+   * Noise octaves, compiled in as the STAGE_DETAIL define:
+   * 2 = two octaves of idle motion, 1 = one octave, 0 = one slow ambient octave.
    */
   detail: 0 | 1 | 2;
-  /** Pointer ripple & lantern-warmth shift (compiled in as MOTES_POINTER). */
+  /** Subtle pointer field on the Home stage (compiled in as STAGE_POINTER). */
   pointer: boolean;
+  /** Opener morph from scattered noise into the `REV` formation. */
+  opener: boolean;
+  /** Section headlines form from particles before the DOM text fades in. */
+  headlineTransitions: boolean;
 };
 
 export const tierSettings: Record<DeviceTier, TierSettings> = {
-  high: { particleCount: 3200, dpr: [1, 2], detail: 2, pointer: true },
-  medium: { particleCount: 1600, dpr: [1, 1.5], detail: 1, pointer: true },
-  low: { particleCount: 650, dpr: 1, detail: 0, pointer: false },
+  high: {
+    particleCount: 4500,
+    dpr: [1, 2],
+    detail: 2,
+    pointer: true,
+    opener: true,
+    headlineTransitions: true,
+  },
+  medium: {
+    particleCount: 2000,
+    dpr: [1, 1.5],
+    detail: 1,
+    pointer: false,
+    opener: true,
+    headlineTransitions: true,
+  },
+  low: {
+    particleCount: 750,
+    dpr: 1,
+    detail: 0,
+    pointer: false,
+    opener: false,
+    headlineTransitions: false,
+  },
 };
 
-/** DESIGN.md §6 breakpoints and core counts. */
+/** DESIGN.md §5.1 breakpoints and core counts. */
 const TABLET_MIN_WIDTH = 768;
 const DESKTOP_MIN_WIDTH = 1024;
 const HIGH_TIER_MIN_CORES = 6;

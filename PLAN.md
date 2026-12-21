@@ -1,79 +1,112 @@
-# PLAN.md — REV. Portfolio Build Plan (Strategy B)
+# PLAN.md — REV. Portfolio Redesign Plan
 
-> **Migration Strategy:** Strategy (B) from `AUDIT.md` — Fresh Next.js (App Router) scaffold on a dedicated `redesign` branch, port all sacred content into `src/content/` and `public/`, verify static parity before adding motion/WebGL, and retire legacy root files only in the final phase after verification and explicit user approval.
-> **Tooling Confirmed:** `pnpm`, Next.js (App Router), React, TypeScript (strict), Tailwind CSS + CSS variables, `shadcn/ui` (Radix UI), Motion, GSAP (+ ScrollTrigger), Lenis, Three.js + `@react-three/fiber` + `@react-three/drei`, Vercel.
-> **Deviation (user approved, 2026-12-20):** The Lab (`/lab` page, its 2 WebGL studies, 2 `{{PLACEHOLDER}}` slots, `src/content/lab.ts`, Lab nav item, Lab-only `slider` and `labyrinth-fog` shaders) is removed from scope; see `DESIGN.md §3.5`. Footer resume + social links were added after Phase 3 (per `DESIGN.md §5`), user requested. Completed phases below keep their original text with strike-through where Lab items no longer apply.
-> **Execution Rule (`GEMINI.md §8`):** Execute ONE phase at a time in order. Mark checkboxes `[x]` only after all verification commands pass. Stop between phases for user go-ahead.
+> **Source of Truth:** `DESIGN.md` (flat, borderless corner-frame WebGL portfolio) & `AUDIT.md` (sacred content inventory).
+> **Active Branch:** `redesign` (verified via `git branch --show-current`).
+> **Execution Rule (`GEMINI.md §8`):** Execute ONE phase at a time, in order. Mark checkboxes `[x]` only after all verification commands pass. Stop between phases for user go-ahead.
 
 ---
 
-## Phase 1 — Branch Setup, Scaffold, Design Tokens & Base Layout (No WebGL)
+## 0. Current Branch Inspection (`redesign`)
 
-- [x] **Status:** Done (verified: branch `redesign`, `tsc --noEmit`, `lint`, `build` all pass)
+### (a) Conflicting Code to Remove or Rewrite
+- **Lab references:** Verified `0` matches in `src/` today; add permanent redirect `/lab` → `/work` in `next.config.ts` and re-verify zero matches across `src/` and `public/`.
+- **Removed route (`/contact`):** `src/app/contact/page.tsx`, `src/components/contact/contact-form.tsx` (replaced by 1-click Email + Résumé in the fixed top-left frame; add `/contact` → `/about` redirect).
+- **Conflicting frame, chrome & unused UI primitives:**
+  - `src/components/layout/header.tsx` (blurred top nav bar — remove)
+  - `src/components/layout/footer.tsx` (bottom footer bar — remove)
+  - `src/components/theme/theme-toggle.tsx` (header icon button — rewrite as bottom-left `Mode` pill switch)
+  - `src/components/ui/sheet.tsx`, `src/components/ui/badge.tsx`, `src/components/ui/input.tsx`, `src/components/ui/textarea.tsx`, `src/components/ui/label.tsx`, `src/components/ui/button.tsx` (old bordered/card/form chrome — remove unused files after rewriting dependent pages)
+- **Conflicting design tokens, fonts & OG branding:**
+  - `src/app/globals.css` (old `#1C1B22` / `#C4938B` rose-clay tokens — rewrite to flat `#F5F3EE` / `#101011` tokens)
+  - `src/app/layout.tsx` (old 3-font loader + Header/Footer — rewrite to single `Inter` grotesk + fixed corner frame)
+  - `src/app/opengraph-image.tsx` (old palette/serif branding — rewrite to match new flat grotesk palette)
+  - `src/lib/motion-tokens.ts` (update to `DESIGN.md §4.4` easing/duration tokens)
+- **Conflicting pages, WebGL & motion:**
+  - `src/app/page.tsx`, `src/components/home/story-scroll.tsx` (old 5-act editorial layout)
+  - `src/app/work/page.tsx`, `src/components/work/work-gallery.tsx` (old bordered card grid & filter pills)
+  - `src/app/work/[slug]/page.tsx` (old 5-section layout — rewrite to mandatory 8-section shared template)
+  - `src/app/about/page.tsx` (old multi-section editorial layout)
+  - `src/app/not-found.tsx`, `src/components/not-found/labyrinth-lantern.tsx` (old CSS lantern mask — rewrite to playful particle 404)
+  - `src/webgl/light-motes-canvas.tsx`, `src/webgl/scenes/light-motes-scene.tsx`, `src/webgl/shaders/light-motes.vert.ts`, `src/webgl/shaders/light-motes.frag.ts` (old Labyrinth Light-Motes scene — replace with particle opener, headline transitions, and 404 particle stage)
+- **Content modules to refactor:**
+  - `src/content/projects.ts` → split into one typed file per project in `src/content/projects/<slug>.ts` + `src/content/projects/index.ts` matching the shared 8-section template.
+  - `src/content/site.ts`, `src/content/types.ts`, `src/content/pages.ts`, `src/content/skills.ts` → update for `Home` / `Work` / `About` nav, Email, affiliation, 2-line tagline, Work groups, and Engine / Languages / Tools skill grouping.
+
+### (b) Reusable Infrastructure (Keep)
+- **Framework & tooling configs:** `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `tsconfig.json` (`strict: true`), `eslint.config.mjs`, `components.json`, `.gitignore`, `.gitattributes`, `.env.example`, `AGENTS.md`.
+- **Installed packages (all already in `package.json`):** `next@16.5.3`, `react@19.3.1`, `react-dom@19.3.1`, `typescript@^5`, `tailwindcss@4.3.3`, `@tailwindcss/turbopack@4.3.3`, `three@0.187.0`, `@types/three@0.187.0`, `@react-three/fiber@9.8.2`, `@react-three/drei@10.7.9`, `motion@15.0.3`, `gsap@3.15.1`, `lenis@1.3.32`, `radix-ui@1.9.1`, `playwright@^1.66.1`.
+- **Routing & build config:** `next.config.ts` (keep `cacheComponents`, `partialPrefetching`, Turbopack CSS rule, and all 5 legacy `.html` redirects; add `/lab` and `/contact` redirects).
+- **Ported media in `public/`:** `public/doc/Reveche-Resume.pdf`, `public/img/{rev,rev-2}.jpg`, `public/img/project{1,3,4,8}.png`, `public/img/posters/*.jpg` (5 posters), `public/vid/*.mp4` (5 compressed videos).
+- **Reusable utilities & hooks:** `src/hooks/use-reduced-motion.ts`, `src/components/theme/theme-provider.tsx`, `src/components/layout/skip-link.tsx`, `src/components/motion/smooth-scroll-provider.tsx`, `src/webgl/device-tier.ts` (update tier budgets to `DESIGN.md §5.1`), `src/lib/utils.ts`, `src/content/about.ts`.
+
+---
+
+## Phase 1 — Cleanup, Redirects, Design Tokens & Light/Dark Mode
+
+- [x] **Status:** Done (2026-12-21 — Lab search, typecheck, lint, build all passed)
 
 ### Goal
-Create the `redesign` branch, scaffold Next.js (App Router) + TypeScript (strict) + Tailwind CSS with `pnpm`, configure `shadcn/ui`, implement all dark/light CSS design tokens and typography from `DESIGN.md`, update Section 0 of `GEMINI.md`/`CLAUDE.md`, and build the accessible base layout (`Header`, `Footer`, `ThemeToggle`, `SkipLink`, mobile navigation). **Zero WebGL and zero animation libraries in this phase.**
+Remove conflicting old layout chrome (`header.tsx`, `footer.tsx`), removed routes (`/contact`), old WebGL/404/UI files, and any Lab references; add permanent redirects for removed routes (`/lab` → `/work`, `/contact` → `/about`); implement the flat warm off-white / warm near-black CSS tokens, single `Inter` grotesk font, and light/dark `Mode` switch.
 
 ### Exact Files
-- `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `tsconfig.json`, `next.config.ts` (Tailwind via the scaffold's `@tailwindcss/turbopack` loader — no `postcss.config.mjs`, user approved), `eslint.config.mjs`, `components.json`, `.gitignore`, `.env.example`
-- `GEMINI.md`, `CLAUDE.md` (update Section 0 with confirmed `pnpm`, Lenis, Motion+GSAP, Vercel, and exact scripts)
-- `src/app/globals.css` (all color, spacing, radius, easing, and duration tokens for dark & light modes + `:focus-visible` styles)
-- `src/app/layout.tsx` (`Cormorant Garamond`, `Plus Jakarta Sans`, `JetBrains Mono` via `next/font/google`, pre-hydration theme script, metadata base, `SkipLink`, `Header`, `<main id="main-content">`, `Footer`)
-- `src/app/page.tsx` (minimal verified scaffold shell rendering `REV.` heading to confirm tokens & layout)
-- `src/lib/utils.ts` (generated by `shadcn` CLI)
-- `src/components/ui/button.tsx`, `src/components/ui/sheet.tsx` (added via `pnpm dlx shadcn@latest add`)
-- `src/components/theme/theme-provider.tsx`
-- `src/components/theme/theme-toggle.tsx`
-- `src/components/layout/skip-link.tsx`
-- `src/components/layout/header.tsx`
-- `src/components/layout/footer.tsx`
+- **Modify:**
+  - `next.config.ts` (add `308` permanent redirects: `/lab` → `/work`, `/contact` → `/about`, keeping all 5 legacy `.html` redirects)
+  - `src/app/globals.css` (rewrite with `DESIGN.md §4` tokens: `--bg-canvas`, `--text-primary`, `--text-muted`, `--bg-pill-hover`, `--bg-code`, `--guide-line`, `--dot-active`, `--particle-primary`, `--particle-secondary`, `--focus-ring`, spacing, radii, motion tokens)
+  - `src/app/layout.tsx` (load `Inter` via `next/font/google`, keep pre-hydration no-flash theme script, remove `Header` & `Footer`, render `SkipLink` + `<main id="main-content">` shell)
+  - `src/components/theme/theme-provider.tsx` (align with new light/dark tokens and `localStorage` persistence)
+  - `src/components/theme/theme-toggle.tsx` (rewrite as minimal borderless pill switch labeled `Mode`, `role="switch"`, `aria-checked`)
+  - `src/lib/motion-tokens.ts` (update to `DESIGN.md §4.4` tokens)
+  - `src/app/opengraph-image.tsx` (update to flat off-black/off-white grotesk design)
+  - `src/app/page.tsx`, `src/app/work/page.tsx`, `src/app/work/[slug]/page.tsx`, `src/app/about/page.tsx`, `src/app/not-found.tsx` (temporary minimal clean shells so the project stays buildable after removing old components)
+- **Remove:**
+  - `src/app/contact/page.tsx`, `src/components/contact/contact-form.tsx`
+  - `src/components/layout/header.tsx`, `src/components/layout/footer.tsx`
+  - `src/components/home/story-scroll.tsx`, `src/components/work/work-gallery.tsx`, `src/components/not-found/labyrinth-lantern.tsx`, `src/components/motion/reveal.tsx`
+  - `src/webgl/light-motes-canvas.tsx`, `src/webgl/scenes/light-motes-scene.tsx`, `src/webgl/shaders/light-motes.vert.ts`, `src/webgl/shaders/light-motes.frag.ts`
+  - `src/components/ui/sheet.tsx`, `src/components/ui/badge.tsx`, `src/components/ui/input.tsx`, `src/components/ui/textarea.tsx`, `src/components/ui/label.tsx`, `src/components/ui/button.tsx`
 
-### Dependencies to Install (Requires User Approval Before Running)
-- Core scaffold: `next`, `react`, `react-dom`, `typescript`, `@types/node`, `@types/react`, `@types/react-dom`, `tailwindcss`, `@tailwindcss/turbopack`, `eslint`, `eslint-config-next`
-- UI / Icons (via `shadcn` init/add): `lucide-react`, `clsx`, `tailwind-merge`, `class-variance-authority`, `@radix-ui/react-dialog`, `@radix-ui/react-slot`
+### Dependencies Needing Approval
+- None (all packages already installed).
 
 ### Acceptance Criteria
-1. Active git branch is `redesign` (never `main`); legacy root files remain untouched.
-2. `tsconfig.json` has `"strict": true`.
-3. Light/Dark mode toggles cleanly, persists in `localStorage`, and has zero theme flash on reload.
-4. All 3 fonts (`Cormorant Garamond`, `Plus Jakarta Sans`, `JetBrains Mono`) and all CSS variables from `DESIGN.md §4` render properly.
-5. Header navigation (`Work`, `About`, ~~`Lab`~~, `Contact`), `ThemeToggle`, `SkipLink`, and mobile `Sheet` drawer are keyboard- and screen-reader-operable with visible focus rings and zero horizontal scroll at `360px`, `768px`, `1280px`, `1920px`.
+1. **No route, component, link, or content reference to Lab remains (search confirms zero matches).**
+2. `/lab` redirects (`308`) to `/work`; `/contact` redirects (`308`) to `/about`; all 5 legacy `.html` redirects still work.
+3. Flat `#F5F3EE` (light) / `#101011` (dark) background, WCAG AA+ text contrast, single `Inter` grotesk font, and zero-flash `Mode` toggle verified.
+4. Build remains completely clean with zero stale imports.
 
 ### Verification Commands (Run Separately)
-1. `git branch --show-current`
+1. `Select-String -Path (Get-ChildItem -Path src -Recurse -File) -Pattern '\blab\b' -CaseSensitive:$false`
 2. `pnpm exec tsc --noEmit`
 3. `pnpm run lint`
 4. `pnpm run build`
 
 ---
 
-## Phase 2 — Sacred Content & Media Port (`src/content/` & `public/`)
+## Phase 2 — Fixed Corner-Anchored Frame & Borderless Side Navigation (DOM Only)
 
-- [x] **Status:** Done (verified: `tsc --noEmit`, `lint`, `build` all pass; `src/app/layout.tsx` + `src/app/page.tsx` rewired to `src/content/site.ts`, user approved; videos compressed with `ffmpeg` 9.1 (~317 MB → ~36 MB) and poster frames extracted to `public/img/posters/`; copy proofread, user approved)
+- [x] **Status:** Done (2026-12-21 — typecheck, lint, build all passed)
 
 ### Goal
-Port 100% of sacred text, metadata, links, and reusable assets from `AUDIT.md` into typed `src/content/` modules and `public/`, before building full pages or any animation/WebGL. Optimize/prepare media paths and poster frames so heavy assets never block LCP.
+Build the persistent, full-viewport corner-anchored frame and left-edge borderless navigation (`Home`, `Work`, `About`) with in-place `Work` expansion (group labels, indented project links, thin muted vertical guide line) and mobile collapsed text menu. **DOM only, zero WebGL, simple CSS/opacity fade.**
 
 ### Exact Files
-- `src/content/types.ts` (strict TypeScript interfaces for Site, Profile, Skill, Tool, Project, ~~LabItem~~)
-- `src/content/site.ts` (brand `REV.`, tagline, role, nav items, social links, resume path, copyright, SEO defaults)
-- `src/content/about.ts` (hero intro, about summary, *Who Am I?*, *How My Game Development Career Started*, *My Philosophy*, *Tools I Use*, *My Hobbies*, portrait image paths with meaningful `alt` text)
-- `src/content/skills.ts` (all 10 skills from `AUDIT.md §3.2` grouped into *Engineering & Systems* and *Worldbuilding & Art*)
-- `src/content/projects.ts` (all 4 projects from `AUDIT.md §3.3` with slugs `bringer-of-light`, `tank-attack`, `action-combat-game`, `simple-shooting-game`, genres, engines, dates, full copy, system pills, image/video paths, and meaningful `alt` text)
-- ~~`src/content/lab.ts` (metadata for the 2 interactive WebGL studies + 2 clearly marked `{{PLACEHOLDER}}` future prototype slots)~~ — removed (Lab dropped, user approved)
-- `public/doc/Reveche-Resume.pdf` (copied from `doc/Reveche-Resume.pdf`)
-- `public/img/rev.jpg`, `public/img/rev-2.jpg`, `public/img/project1.png`, `public/img/project3.png`, `public/img/project4.png`, `public/img/project8.png` (copied/optimized; `home-dot*.png` and `project7.png` omitted as `dropped (user approved)`)
-- `public/vid/compilation.mp4`, `public/vid/proj-1.mp4`, `public/vid/proj-tanks.mp4`, `public/vid/proj-action-combat.mp4`, `public/vid/proj.shooter.mp4` (copied/compressed for web delivery if `ffmpeg` is available, or documented in Open Items if raw copies are used temporarily)
+- **Create:**
+  - `src/components/frame/site-frame.tsx` (fixed full-viewport frame anchoring top-left identity/links, top-right location/availability/affiliation, left-edge nav, bottom-left `Mode` toggle, bottom-center static scroll cue placeholder, bottom-right 2-line tagline, plus mobile borderless text menu toggle)
+  - `src/components/frame/side-nav.tsx` (vertically centered `Home`, `Work`, `About` plain text list with `4px` active dot, borderless hover pill, in-place `Work` expansion with group labels + `1px` muted vertical guide line + simple fade)
+  - `src/components/frame/scroll-cue.tsx` (thin hand-drawn-style SVG down arrow, static in Phase 2)
+- **Modify:**
+  - `src/content/types.ts` (add frame fields: `email`, `availability`, `affiliation`, `taglineLines`, `WorkGroup`, `WorkNavItem`)
+  - `src/content/site.ts` (update nav to exact `Home`, `Work`, `About`; add top-left role `"Gameplay Programmer — Unreal Engine, C++"`, `GitHub · LinkedIn · Email · Résumé`, top-right 3 lines, bottom-right `{{TAGLINE}}`)
+  - `src/app/layout.tsx` (wrap children in `SiteFrame` with safe center reading corridor and `SmoothScrollProvider`)
 
-### Dependencies to Install
+### Dependencies Needing Approval
 - None.
 
 ### Acceptance Criteria
-1. Zero hardcoded portfolio copy exists outside `src/content/`.
-2. Every non-dropped text, link, skill, project, image, video, and resume item in `AUDIT.md §3` is present in `src/content/` and `public/`.
-3. Every image entry has a descriptive `alt` string (no empty `alt=""` on meaningful images).
-4. Stray HTML typos from legacy files (commas before `target="_blank"`, unescaped `< Back`) are fixed in the clean data model.
-5. No invented metrics, testimonials, or fake projects exist; ~~future Lab slots use explicit `{{PLACEHOLDER}}` tokens~~ (Lab dropped).
+1. **No element in the frame has a border, background bar, or panel. Nav contains exactly Home, Work, About.**
+2. All 6 frame anchors match `DESIGN.md §2.1` with uniform `24–32px` desktop outer margin (`20px` mobile).
+3. Selecting `Work` expands grouped sub-items in place with a thin muted vertical guide line and clean keyboard navigation (`aria-expanded`, `aria-controls`, visible `:focus-visible`).
+4. Mobile (`360px`) collapses corner blocks cleanly to top/bottom with a minimal borderless text menu toggle and zero horizontal scroll.
 
 ### Verification Commands (Run Separately)
 1. `pnpm exec tsc --noEmit`
@@ -82,141 +115,144 @@ Port 100% of sacred text, metadata, links, and reusable assets from `AUDIT.md` i
 
 ---
 
-## Phase 3 — Static Pages (HTML-First, No WebGL, No Animation)
+## Phase 3 — Content Pages (Home, Work, Shared Project Template, About, 404)
 
-- [x] **Status:** Done (verified: `tsc --noEmit`, `lint`, `build` all pass; 10 routes × `360/768/1280/1920px` × dark/light checked with Playwright: zero horizontal overflow, one `<h1>`, no image without `alt`; page copy added in `src/content/pages.ts` + `types.ts`, user approved; `Combat / Shooter` filter = the 3 UE4 games, user approved)
-
-### Goal
-Build every route in `DESIGN.md §3` as complete, semantic, responsive, accessible HTML/CSS pages wired to `src/content/` — proving the entire portfolio works cleanly without WebGL or JS animations before adding motion or 3D.
-
-### Exact Files
-- `src/components/ui/input.tsx`, `src/components/ui/textarea.tsx`, `src/components/ui/label.tsx`, `src/components/ui/badge.tsx` (added via `pnpm dlx shadcn@latest add`)
-- `src/app/page.tsx` (Home Acts I–V: static hero with CSS atmospheric backdrop, philosophy quote, compilation video with poster + controls, 4-project featured showcase, grouped 10-skill overview, closing CTA)
-- `src/app/work/page.tsx` + `src/components/work/work-gallery.tsx` (museum-style Work gallery with working engine/genre filter pills)
-- `src/app/work/[slug]/page.tsx` (`generateStaticParams`, `generateMetadata`, hero image via `next/image`, `<video controls playsInline preload="metadata">`, story & system pills, next-project loop link)
-- `src/app/about/page.tsx` (portraits, *About Me*, *Who Am I?*, origin story timeline, philosophy & hobbies, 6 tools, full 10-skill matrix, resume download)
-- ~~`src/app/lab/page.tsx` (Lab page shell with static previews for the 2 upcoming WebGL studies + 2 `{{PLACEHOLDER}}` slots)~~ — removed (Lab dropped, user approved)
-- `src/components/layout/footer.tsx`, `src/app/layout.tsx` (post-phase addition, user requested: footer resume download + GitHub/LinkedIn/Facebook links per `DESIGN.md §5`)
-- `src/app/contact/page.tsx` + `src/components/contact/contact-form.tsx` (validated `shadcn/ui` form submitting to Web3Forms via `process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` with loading/success/error states)
-- `src/app/not-found.tsx` (accessible *"Lost in the Labyrinth"* custom 404 with clear return links)
-- `src/app/opengraph-image.tsx` (or static OG metadata per route)
-
-### Dependencies to Install (Requires User Approval Before Running)
-- Any Radix primitives added automatically by `shadcn` CLI for `input`, `textarea`, `label`, `badge` (e.g., `@radix-ui/react-label`).
-
-### Acceptance Criteria
-1. All 6 route groups (`/`, `/work`, `/work/[slug]` ×4, `/about`, `/contact`, custom `404`; `/lab` dropped) render complete content from `src/content/` with unique `<title>` and meta descriptions.
-2. Zero WebGL or motion libraries are imported yet; every page is fully usable without JS animations.
-3. Contact form reads `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` from env (no hardcoded key in source).
-4. WCAG AA contrast, semantic landmarks, meaningful `alt` text, and zero horizontal overflow at `360px`, `768px`, `1280px`, `1920px`.
-
-### Verification Commands (Run Separately)
-1. `pnpm exec tsc --noEmit`
-2. `pnpm run lint`
-3. `pnpm run build`
-
----
-
-## Phase 4 — Motion & Smooth Scroll (Motion + GSAP + Lenis)
-
-- [x] **Status:** Done (verified: `tsc --noEmit`, `lint`, `build` all pass; installed `motion` 15.0.3, `gsap` 3.15.1, `lenis` 1.3.32, user approved; added `src/lib/motion-tokens.ts` for JS copies of §4.4 tokens, user approved; Playwright smoke check at `1280px`: CLS `0`, no overflow, no console errors, Lenis/GSAP off and all content visible under `prefers-reduced-motion` and without JS; breakpoint sweep: 6 routes (`/`, `/work`, `/work/bringer-of-light`, `/about`, `/contact`, 404) × `360/768/1280/1920px` × motion/reduced, all pass: zero horizontal overflow, one `<h1>`, CLS max `0.0002`, no console errors, no content left hidden after scroll (only the decorative `aria-hidden` Act I backdrop reaches opacity `0`, by design), Lenis active only when motion is allowed)
-- **Note — Lenis & `#` anchor links (checked in Playwright):** Initially Lenis ran with `anchors` off: in-page `#` links (scroll cue `#philosophy`, skip link `#main-content`) jumped instantly, but a jump made while Lenis was still easing a mouse-wheel scroll (~1.5 s after the wheel stops) was undone (Lenis snapped back). Lenis `anchors: true` (tested in an isolated page, not in project code) does not cancel the browser's native jump, so the page jumps, snaps back, then animates — rejected.
-- **Resolution (user requested "glide it smoothly"):** `src/components/motion/smooth-scroll-provider.tsx` now intercepts plain left-clicks on same-page `#` links, cancels the native jump, and glides with `lenis.scrollTo(target)` (Lenis default smoothing, same feel as wheel scroll; honors `scroll-margin`/`scroll-padding`). Native side effects are reproduced: URL hash + history entry (`pushState`), focus moved to the target with `preventScroll` (non-focusable targets get a temporary `tabindex="-1"`, removed on blur) so the Tab starting point matches a native jump. Modifier clicks (Ctrl/Cmd/Shift/Alt) and other-page links are untouched; under `prefers-reduced-motion` Lenis is off and `#` links keep the native instant jump. Verified: glide is smooth and monotonic, lands exactly at the native position (`801px`), mid-wheel snap-back fixed, focus/hash/next-Tab/Back button identical to native, no console errors; `tsc`, `lint`, `build` pass; breakpoint sweep re-run with the same all-pass result.
+- [x] **Status:** Done (2026-12-21 — typecheck, lint, build all passed)
 
 ### Goal
-Layer editorial UI transitions (`motion`) and scroll-linked storytelling sequences (`gsap` + `ScrollTrigger` + `lenis`) onto the verified static pages, strictly separating Motion (UI) from GSAP (scroll timelines) and honoring `prefers-reduced-motion`.
+Refactor project content into one typed file per project in `src/content/projects/` following the mandatory 8-section shared template, and build all static DOM pages (`Home`, `Work`, `/work/[slug]`, `About`, `404`) populated from `AUDIT.md` with explicit `{{PLACEHOLDER}}` tokens for missing fields.
 
 ### Exact Files
-- `src/hooks/use-reduced-motion.ts`
-- `src/components/motion/smooth-scroll-provider.tsx` (Lenis + GSAP `ScrollTrigger` sync; disabled under `prefers-reduced-motion`)
-- `src/components/motion/reveal.tsx` (Motion-based editorial entrance using `--ease-editorial` and duration tokens from `DESIGN.md §4.4`)
-- `src/components/home/story-scroll.tsx` (GSAP ScrollTrigger timeline for Home Act I → Act II dispersion progress ref & philosophy pull-quote reveal)
-- Updates to `src/app/layout.tsx`, `src/app/page.tsx`, `src/components/work/work-gallery.tsx`, `src/components/theme/theme-toggle.tsx` (Motion filter layout transitions & icon morph; never animating the same element with both Motion and GSAP)
+- **Create:**
+  - `src/content/projects/bringer-of-light.ts`
+  - `src/content/projects/action-combat-game.ts`
+  - `src/content/projects/simple-shooting-game.ts`
+  - `src/content/projects/tank-attack.ts`
+  - `src/content/projects/index.ts` (ordered groups: `Games — HAYL Entertainment` containing all 4 `AUDIT.md` games — Bringer of Light, Action Combat Game, Simple Shooting Game, Tank Attack — and `Other work — Web & Backend` with explicit `{{PLACEHOLDER}}` handling)
+  - `src/components/work/project-template.tsx` (ONE shared 8-section template: Hero media → At a glance → Summary → Systems breakdown → Challenges & solutions → Results & learnings → Links → Next/previous project)
+  - `src/components/work/hero-media.tsx` (muted autoplay looping video with poster fallback and accessible play/pause control)
+- **Modify:**
+  - `src/content/types.ts` (define strict `ProjectCaseStudy`, `AtAGlance`, `SystemBreakdownItem`, `ChallengeSolution`, `ProjectLinks`, `TechnicalSkillGroup`)
+  - `src/content/skills.ts` (regroup skills by `Engine`, `Languages`, `Tools` while retaining all 10 `AUDIT.md` skills)
+  - `src/content/pages.ts` (update copy for Home center headlines, Work index, About headings, and 404)
+  - `src/app/page.tsx` (Home center-column DOM sections: opener landing state + `"This way to the gallery"` + year range `2023 — Present` + direct link to `/work`, readable in `< 2s` with WebGL off)
+  - `src/app/work/page.tsx` (borderless, cardless typographic Work index grouped by Work groups)
+  - `src/app/work/[slug]/page.tsx` (`generateStaticParams`, `generateMetadata`, renders `ProjectTemplate`)
+  - `src/app/about/page.tsx` (center-column short story, Engine / Languages / Tools skills, portraits, Résumé + Email + social links)
+  - `src/app/not-found.tsx` (static accessible `"404 — Off the navmesh"` center content + return links to `/` and `/work`)
+- **Remove:**
+  - `src/content/projects.ts` (replaced by `src/content/projects/*`)
 
-### Dependencies to Install (Requires User Approval Before Running)
-- `motion`
-- `gsap`
-- `lenis`
-
-### Acceptance Criteria
-1. Motion handles only component/UI transitions; GSAP handles only scroll-linked timelines; zero elements are animated by both.
-2. All easing curves and durations match `DESIGN.md §4.4` (no ad-hoc magic numbers).
-3. With `prefers-reduced-motion: reduce`, Lenis is disabled, GSAP scroll-jacking/parallax is skipped, and content is immediately visible.
-4. No CLS regressions (`< 0.1`) or layout shift on scroll/filter changes.
-
-### Verification Commands (Run Separately)
-1. `pnpm exec tsc --noEmit`
-2. `pnpm run lint`
-3. `pnpm run build`
-
----
-
-## Phase 5 — WebGL Scenes & Playful 404
-
-- [x] **Status:** Done (verified: `tsc --noEmit`, `lint`, `build` all pass; installed `three` 0.187.0, `@react-three/fiber` 9.8.2, `@react-three/drei` 10.7.9, `@types/three` 0.187.0, user approved; 404 lantern built with CSS masks + CSS variables (no WebGL), Home under reduced motion shows the CSS backdrop (no canvas), `hardwareConcurrency < 4` = Tier Low, Low DPR `1`, arrow keys never block scrolling, user approved; Playwright on the production build: canvas mounts and fades in, `pointer-events: none`, CLS `< 0.1`, zero overflow at `360/768/1280/1920px`, backing-store DPR clamped to `1 / 1.5 / 2` on a 3× screen, rendering stops offscreen and on tab hidden (61 → 0 draws/s) and resumes, reduced motion and `--disable-webgl` mount no canvas with full content and no console errors, 404 lantern follows pointer, Tab focus and arrow keys (one 48px cell per press) and stays static under reduced motion)
-- **Note — route change & `cacheComponents`:** Next keeps `/` mounted in a hidden (`display: none`) React Activity after navigating away. On leave, the scene's effect cleanup disposes geometry & material (3 buffers + 1 program deleted) and drawing stops; Back re-uploads and reuses the same canvas (no second context). The WebGL context itself is held by the route cache rather than released.
-
-### Goal
-Implement the client-only Three.js / React Three Fiber **Labyrinth Light-Motes** opener on Home and the interactive lantern-glow experience on custom `404`. (Lab studies removed — user approved deviation.)
-
-### Exact Files
-- `src/webgl/device-tier.ts` (High / Medium / Low tier detection per `DESIGN.md §6`: `3200` / `1600` / `650` particles, DPR clamping)
-- `src/webgl/shaders/light-motes.vert.ts` (vertex shader with every uniform commented)
-- `src/webgl/shaders/light-motes.frag.ts` (fragment shader with every uniform commented)
-- `src/webgl/scenes/light-motes-scene.tsx` (`THREE.Points` + `ShaderMaterial`, scroll ref integration, theme uniform interpolation, offscreen/tab-hidden pause, strict `.dispose()` on unmount)
-- `src/webgl/light-motes-canvas.tsx` (`"use client"` + `next/dynamic` `ssr: false` wrapper with WebGL error boundary & `prefers-reduced-motion` static fallback)
-- `src/components/not-found/labyrinth-lantern.tsx` (playful pointer + keyboard-accessible lantern reveal for `/404` with reduced-motion fallback)
-- Updates to `src/app/page.tsx`, `src/app/not-found.tsx`
-
-### Dependencies to Install (Requires User Approval Before Running)
-- `three`
-- `@types/three`
-- `@react-three/fiber` (exact major version verified against installed React version in `package.json`)
-- `@react-three/drei` (exact major version verified against installed `three` and R3F versions)
-
-### Acceptance Criteria
-1. All WebGL components are client-only (`"use client"` + `next/dynamic` with `ssr: false`); SSR never touches `window`.
-2. Shaders live in `src/webgl/shaders/` with every uniform documented.
-3. DPR is clamped (`<= 2` desktop, `<= 1.5` medium, `1` mobile); rendering pauses when offscreen or tab is hidden; all geometries/materials dispose cleanly on route change.
-4. Particle counts scale down across High / Medium / Low tiers; `prefers-reduced-motion` shows static fallback; failed WebGL context gracefully falls back to CSS atmospheric backdrop.
-5. Custom `404` lantern works with both mouse and keyboard focus/arrows.
-
-### Verification Commands (Run Separately)
-1. `pnpm exec tsc --noEmit`
-2. `pnpm run lint`
-3. `pnpm run build`
-
----
-
-## Phase 6 — Redirects, Parity Audit, QA & Legacy File Retirement
-
-- [x] **Status:** Done (verified: `tsc --noEmit`, `lint`, `build` all pass before and after legacy deletion; 5 legacy URLs `308` → `200`; all `public/` assets `200`; parity sign-off in `AUDIT.md §7`; Playwright: 9 routes × `360/768/1280/1920px` × motion/reduced, zero overflow, one `<h1>`, no missing `alt`, meta description + OG image everywhere, 9/9 unique titles, Tab order / skip link / mobile menu Escape OK; Lighthouse 13.9.1 mobile via `pnpm dlx` in Edge, user approved: `/work` 96, `/about` 98, `/work/bringer-of-light` 98, `/contact` 93, LCP ≤ 1.9 s and CLS `0` on all; legacy files deleted via `git rm`, user approved)
-- **Note — Lighthouse fixes (user approved, files outside the original list):** `src/components/work/work-gallery.tsx` first card image uses `preload` (`/work` LCP 2.7–3.0 s → 1.8 s, perf 88 → 96). `src/webgl/light-motes-canvas.tsx` mounts the scene on idle after `load` (High/Medium) and on first scroll/tap/key press (Low), recorded in `DESIGN.md §6` (`/` perf 74 → median 80).
-- **Exception (user approved, 2026-12-21):** Home `/` mobile Performance median `80` over 5 runs (79–87), below the `≥ 85` target. The remaining blocking time is React hydration of the Home page itself (no WebGL loaded during the audit); not profiled further.
-
-### Goal
-Add permanent redirects for all legacy `.html` URLs, verify 100% content parity against `AUDIT.md`, run responsive/accessibility/performance verification, and — **only after verification passes AND explicit user approval** — delete retired legacy root files.
-
-### Exact Files
-- `next.config.ts` (add `308` permanent redirects: `/index.html` → `/`, `/pages/bol-page.html` → `/work/bringer-of-light`, `/pages/ta-page.html` → `/work/tank-attack`, `/pages/ac-page.html` → `/work/action-combat-game`, `/pages/ssg-page.html` → `/work/simple-shooting-game`)
-- `AUDIT.md` (final parity checklist sign-off)
-- **Retired files to delete ONLY after verification passes AND user approves:**
-  - `index.html`, `styles.css`, `script.js`
-  - `css/bol-styles.css`, `js/bol-script.js`
-  - `legacy/pages/bol-page.html`, `legacy/pages/ta-page.html`, `legacy/pages/ac-page.html`, `legacy/pages/ssg-page.html`, `legacy/pages/.vscode/settings.json` (moved from root `pages/` in Phase 1 — Next.js treats a root `pages/` as the Pages Router; user approved)
-  - Legacy root copies `img/`, `vid/`, `doc/` (once confirmed safely ported to `public/`)
-
-### Dependencies to Install
+### Dependencies Needing Approval
 - None.
 
 ### Acceptance Criteria
-1. Every legacy URL (`/index.html`, `/pages/*.html`) redirects cleanly to its new route.
-2. 100% of sacred items in `AUDIT.md §3` are verified live on the new site (or marked `dropped (user approved)`).
-3. Responsive check passes at `360px`, `768px`, `1280px`, `1920px` with zero horizontal scroll; keyboard navigation and `prefers-reduced-motion` verified.
-4. Production build passes cleanly; Lighthouse targets checked (Performance ≥ 85 mobile, LCP < 2.5s, CLS < 0.1).
-5. Retired legacy files are removed ONLY after explicit user approval, followed by a final clean verification pass.
+1. **Every project page follows the shared template. Résumé and email reachable from any page in one click.**
+2. Home corners answer within 10 seconds: name, target role, availability, location, email, résumé.
+3. One typed file per project in `src/content/projects/`; zero invented metrics, code, or media (`{{PLACEHOLDER}}` tokens used for missing fields).
+4. Every page has unique `<title>`, meta description, semantic landmarks, meaningful `alt` text, and is 100% readable in `< 2s` with WebGL off.
 
 ### Verification Commands (Run Separately)
 1. `pnpm exec tsc --noEmit`
 2. `pnpm run lint`
 3. `pnpm run build`
+
+---
+
+## Phase 4 — WebGL Particle Stage (Opener, Headline Transitions & 404 Scene)
+
+- [x] **Status:** Done (2026-12-21 — typecheck, lint, build all passed)
+
+### Goal
+Build the client-only Three.js / React Three Fiber particle stage for the Home opener (original `REV` formation with remembered `Skip intro`), scroll-driven particle-to-DOM section headline transitions, and the playful particle `404` scene — with strict performance tiers, DPR clamping, disposal, and reduced-motion / mobile fallbacks.
+
+### Exact Files
+- **Create:**
+  - `src/webgl/shaders/particle-stage.vert.ts` (vertex shader; every uniform commented)
+  - `src/webgl/shaders/particle-stage.frag.ts` (fragment shader; every uniform commented)
+  - `src/webgl/point-sampler.ts` (offscreen 2D canvas sampler generating point clouds for `REV` opener, section headlines, and `404`)
+  - `src/webgl/scenes/particle-stage-scene.tsx` (`THREE.Points` + `ShaderMaterial`, morph transitions, theme color interpolation, pointer field, offscreen/tab-hidden pause, strict `.dispose()` on unmount)
+  - `src/webgl/particle-stage-canvas.tsx` (`"use client"` + `next/dynamic(..., { ssr: false })` wrapper with WebGL error boundary, `Skip intro` state in `localStorage`, and reduced-motion/no-WebGL fallback)
+  - `src/components/home/home-stage.tsx` (GSAP ScrollTrigger scroll progress ref driving section headline particle-to-DOM transitions)
+  - `src/webgl/not-found-stage.tsx` (playful particle `404` canvas with pointer dodge + keyboard arrow interaction and reduced-motion fallback)
+- **Modify:**
+  - `src/webgl/device-tier.ts` (update tiers per `DESIGN.md §5.1`: Desktop `4,500` / DPR `2`, Mobile `2,000` / DPR `1.5`, Low-Power `750` or CSS fallback / DPR `1`)
+  - `src/app/page.tsx` (mount `HomeStage` + `ParticleStageCanvas`)
+  - `src/app/not-found.tsx` (mount `NotFoundStage`)
+
+### Dependencies Needing Approval
+- None (`three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`, `gsap` already installed).
+
+### Acceptance Criteria
+1. All WebGL components are client-only (`"use client"` + `next/dynamic` `ssr: false`); SSR never touches `window`.
+2. Opener animates particles into `REV` formation and resolves to content; `Skip intro` works immediately and is remembered in `localStorage`.
+3. Section headlines form from particles then resolve into selectable, accessible DOM text.
+4. `prefers-reduced-motion: reduce` mounts zero particles and shows instant DOM text; DPR is clamped per tier; rendering pauses when offscreen/hidden; geometries/materials dispose cleanly on route change.
+
+### Verification Commands (Run Separately)
+1. `pnpm exec tsc --noEmit`
+2. `pnpm run lint`
+3. `pnpm run build`
+
+---
+
+## Phase 5 — Nav Sub-Item Particle Transition, Scroll Cue Animation & Polish
+
+- [x] **Status:** Done (2026-12-21 — typecheck, lint, build all passed)
+
+### Goal
+Add the particle/dissolve transition for expanding `Work` nav sub-items, gentle animation for the hand-drawn bottom-center scroll cue, and restrained UI/focus polish — keeping Motion (UI) and GSAP (scroll) strictly separated.
+
+### Exact Files
+- **Create:**
+  - `src/components/frame/nav-dissolve-item.tsx` (lightweight particle/dissolve entrance that settles cleanly into crisp DOM text; instant opacity under `prefers-reduced-motion`)
+- **Modify:**
+  - `src/components/frame/side-nav.tsx` (wire `NavDissolveItem` for Work group labels and project sub-items using `motion/react` + `--ease-settle`)
+  - `src/components/frame/scroll-cue.tsx` (add gentle vertical loop animation on scrollable views, hide at bottom, static under `prefers-reduced-motion`)
+  - `src/components/frame/site-frame.tsx` (polish mobile borderless text menu transition, focus trapping, and `Escape` handling)
+
+### Dependencies Needing Approval
+- None (`motion` already installed).
+
+### Acceptance Criteria
+1. Expanding `Work` materializes sub-items with a smooth particle/dissolve effect and settles into crisp, selectable DOM text.
+2. Scroll cue animates gently on desktop/mobile when scrollable and stays static under `prefers-reduced-motion`.
+3. Motion handles only UI transitions; GSAP handles only scroll timelines; zero elements are animated by both.
+4. Full keyboard navigation (Tab order, Shift+Tab, Escape, Enter/Space) verified with visible `:focus-visible` outlines in both light and dark modes.
+
+### Verification Commands (Run Separately)
+1. `pnpm exec tsc --noEmit`
+2. `pnpm run lint`
+3. `pnpm run build`
+
+---
+
+## Phase 6 — Parity Check, Redirect Verification, Performance QA & Cleanup
+
+- [x] **Status:** Done (2026-12-21 — parity, redirects, responsive/a11y sweep, Lighthouse mobile, Lab search, typecheck, lint, build all passed; see `AUDIT.md` §8)
+
+### Goal
+Verify 100% content parity against `AUDIT.md`, confirm every legacy and removed-route redirect works, verify responsive layout (`360px`, `768px`, `1280px`, `1920px`), accessibility, reduced-motion, and Lighthouse performance targets, and remove any remaining retired files after explicit user approval.
+
+### Exact Files
+- **Modify:**
+  - `AUDIT.md` (append updated parity sign-off against the new `DESIGN.md` & `PLAN.md`, recording any user-approved drops)
+  - `PLAN.md` (mark Phase 6 complete only after all checks pass)
+- **Cleanup (only after verification passes AND user approves):**
+  - Remove any leftover unused files or unused dependencies identified during QA.
+
+### Dependencies Needing Approval
+- None.
+
+### Acceptance Criteria
+1. **Every AUDIT.md content item is migrated or marked dropped (user approved).**
+2. All redirects verified (`308` → `200`): `/index.html` → `/`, `/pages/bol-page.html` → `/work/bringer-of-light`, `/pages/ta-page.html` → `/work/tank-attack`, `/pages/ac-page.html` → `/work/action-combat-game`, `/pages/ssg-page.html` → `/work/simple-shooting-game`, `/lab` → `/work`, `/contact` → `/about`.
+3. Zero Lab references anywhere in `src/` or `public/`.
+4. Responsive sweep passes at `360px`, `768px`, `1280px`, `1920px` (light + dark, motion + reduced-motion, WebGL off) with zero horizontal scroll, WCAG AA contrast, and first content readable within `< 2s`.
+5. Lighthouse mobile targets checked: Performance `≥ 85`, LCP `< 2.5s`, CLS `< 0.1`.
+
+### Verification Commands (Run Separately)
+1. `Select-String -Path (Get-ChildItem -Path src -Recurse -File) -Pattern '\blab\b' -CaseSensitive:$false`
+2. `pnpm exec tsc --noEmit`
+3. `pnpm run lint`
+4. `pnpm run build`
